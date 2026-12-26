@@ -1,5 +1,10 @@
-"""Audit data/raw/punjabi_news_raw.csv quality & generate stratified spot-check CSV."""
+"""Audit data/raw/punjabi_news_raw.csv quality & optionally generate spot-check CSV.
 
+Safe to re-run: will NOT overwrite an already-populated data/raw/spot_check_100.csv
+unless --regenerate-spot-check is explicitly passed.
+"""
+
+import argparse
 import collections
 import csv
 import random
@@ -14,7 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.config import RAW_CSV_PATH, RAW_DATA_DIR, SEED, TARGET_CLASSES  # noqa: E402
 
 
-def main() -> None:
+def main(regenerate_spot_check: bool = False) -> None:
     with RAW_CSV_PATH.open("r", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
 
@@ -29,6 +34,9 @@ def main() -> None:
     print("Exact dupes:", len(rows) - len(by_hl))
     print("Multi-label conflicts:", sum(1 for ls in by_hl.values() if len(ls) > 1))
     print("Dup URLs:", len(rows) - len({r["url"] for r in rows}))
+
+    norm = lambda s: re.sub(r"\s+", " ", re.sub(r"[^\w\u0A00-\u0A7F\s]", "", s)).strip().lower()
+    print("Punct-stripped dupes:", len(rows) - len({norm(r["headline"]) for r in rows}))
 
     print("\n=== SOURCE x CLASS CROSSTAB ===")
     ct = collections.defaultdict(collections.Counter)
@@ -45,36 +53,49 @@ def main() -> None:
         print(f"  {lbl:<14} {dict(ctc[lbl])}")
 
     print("\n=== BADGE LEAKAGE & CONTAMINATION CHECK ===")
+    # Negative lookahead avoids false positives on legitimate Punjabi words (e.g., ਪੰਜਾਬੀ, ਪੰਜਾਬੀਆਂ)
     badge_re = re.compile(
-        r"^(ਰਾਜਨੀਤੀ|ਖ਼ਬਰਾਂ|ਖੇਤੀਬਾੜੀ ਖ਼ਬਰਾਂ|ਖੇਡਾਂ|ਪੰਜਾਬ|ਬਿਜ਼ਨਸ|ਮਨੋਰੰਜਨ|ਸਿੱਖਿਆ)[^\s:]"
+        r"^(ਰਾਜਨੀਤੀ|ਖ਼ਬਰਾਂ|ਖੇਤੀਬਾੜੀ ਖ਼ਬਰਾਂ|ਖੇਡਾਂ|ਪੰਜਾਬ|ਬਿਜ਼ਨਸ|ਮਨੋਰੰਜਨ|ਸਿੱਖਿਆ)(?!ੀ|ੀਆਂ|ਾ|ੋ|ਾਂ|ੈ|\s|:|-|\|)"
     )
     promo_re = re.compile(r"ਟੈਲੀਗ੍ਰਾਮ|ਜੁਆਇਨ ਕਰੋ|ਵਟਸਐਪ|ਸਬਸਕ੍ਰਾਈਬ")
     bad_url_re = re.compile(
         r"/photo-gallery/|/photos/|/album/|/web-stories/|/blog/|/short-videos?/", re.I
     )
     pipe_abp_re = re.compile(r"\|\s*ABP", re.I)
+    social_re = re.compile(r"Facebook\s+Tumblr", re.I)
 
-    print("ABP badge leaks:  ", sum(1 for r in rows if badge_re.search(r["headline"])))
-    print("Promo links:      ", sum(1 for r in rows if promo_re.search(r["headline"])))
-    print("Bad URLs:         ", sum(1 for r in rows if bad_url_re.search(r["url"])))
     print(
-        "Contains '| ABP': ",
-        sum(1 for r in rows if pipe_abp_re.search(r["headline"])),
-        "(will be stripped in Phase 2 preprocessing)",
+        "ABP badge leaks:       ",
+        sum(1 for r in rows if r["source"] == "abp_punjabi" and badge_re.search(r["headline"])),
     )
-    print("Contains '|':     ", sum(1 for r in rows if "|" in r["headline"]))
+    print("Promo links:           ", sum(1 for r in rows if promo_re.search(r["headline"])))
+    print("Bad URLs:              ", sum(1 for r in rows if bad_url_re.search(r["url"])))
+    print(
+        "Contains '| ABP':      ",
+        sum(1 for r in rows if pipe_abp_re.search(r["headline"])),
+        "(strip in Phase 2)",
+    )
+    print("Contains '|':          ", sum(1 for r in rows if "|" in r["headline"]))
+    print(
+        "Jagbani social share:  ",
+        sum(1 for r in rows if social_re.search(r["headline"])),
+        "(strip in Phase 2)",
+    )
 
     wds = sorted(len(r["headline"].split()) for r in rows)
     print(f"\nWord len: min={wds[0]}, median={wds[len(wds)//2]}, max={wds[-1]}")
 
-    print("\n=== SAMPLE HEADLINES PER SOURCE ===")
-    for src in ["abp_punjabi", "tv9_punjabi", "punjabi_tribune", "punjabi_jagran", "jagbani", "ptc_news"]:
-        sub = [r for r in rows if r["source"] == src]
-        print(f"\n-- {src} ({len(sub)}) --")
-        for r in sub[:3]:
-            print(f"  [{r['label']}|{r.get('content_type','')}] {r['headline'][:95]}")
+    spot_path = RAW_DATA_DIR / "spot_check_100.csv"
+    if spot_path.exists() and not regenerate_spot_check:
+        with spot_path.open("r", encoding="utf-8-sig") as f:
+            spot_rows = list(csv.DictReader(f))
+        filled = sum(1 for r in spot_rows if r.get("verified_correct", "").strip())
+        print(
+            f"\nExisting spot_check_100.csv preserved ({len(spot_rows)} rows, "
+            f"{filled} verified). Pass --regenerate-spot-check to overwrite."
+        )
+        return
 
-    # Generate stratified 100-headline spot-check CSV (SEED=42)
     rng = random.Random(SEED)
     per_lbl = {
         "Politics": 17,
@@ -89,7 +110,6 @@ def main() -> None:
         pool = [r for r in rows if r["label"] == lbl]
         spot.extend(rng.sample(pool, min(k, len(pool))))
 
-    spot_path = RAW_DATA_DIR / "spot_check_100.csv"
     with spot_path.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(
             f,
@@ -122,4 +142,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Audit raw Punjabi news CSV")
+    parser.add_argument(
+        "--regenerate-spot-check",
+        action="store_true",
+        help="Overwrite existing spot_check_100.csv with a fresh random sample",
+    )
+    args = parser.parse_args()
+    main(regenerate_spot_check=args.regenerate_spot_check)

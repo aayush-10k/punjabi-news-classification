@@ -174,37 +174,35 @@ f:\Work\SEM5\Convo AI\Project\
 ---
 
 ### Phase 0 — Scope Lock, Design & Environment Setup
-- **Status:** `[~] In Progress` (Project #1 selected & master plan written; environment check & folder setup pending)
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Problem Statement (p. 1)
 - **Tasks:**
   - [x] Read all 8 pages of `Lab Assignment-Mini Project-UCS551.pdf`.
   - [x] Audit all 18 suggested project ideas and select **#1 Punjabi News Classification (Short Headlines)**.
   - [x] Confirm full coverage of Tasks 1–9, Section 5 mandatory plots, and Section 6 deliverables.
   - [x] Create `PROJECT_PLAN.md`.
-  - [ ] Confirm final target Punjabi news portals & dataset size (3k–5k) with user (default already aligned to **own scrape + PDF's 6 classes**: `Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`).
-  - [ ] Check Python version, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `jupyter`, `beautifulsoup4`/`requests`/`datasets`, and `nbconvert`.
-  - [ ] Verify available Gurmukhi fonts on Windows for Matplotlib rendering (e.g., `Nirmala UI`).
-  - [ ] Record CPU model/RAM/OS for computational efficiency reporting.
-  - [ ] Create full folder layout (Section 4), `requirements.txt`, `src/__init__.py`, and `src/config.py`.
+  - [x] Confirm final target Punjabi news portals & dataset size (3k–5k) — aligned to **own scrape + PDF's 6 classes** (`Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`), 3,260 raw rows collected.
+  - [x] Check Python version, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `jupyter`, `beautifulsoup4`/`requests`, `lxml`, `joblib`, and `nbconvert` (all installed).
+  - [x] Verify available Gurmukhi fonts on Windows for Matplotlib rendering (`Nirmala UI` found).
+  - [x] Record CPU model/RAM/OS for computational efficiency reporting (`Windows-10-10.0.26300-SP0`, 12-core Intel CPU, Python `3.9.13`).
+  - [x] Create full folder layout (Section 4), `requirements.txt`, `src/__init__.py`, and `src/config.py`.
 - **Exit Criteria:** All folders exist, dependencies install cleanly (note: no TF/PyTorch/JAX needed), font test renders Punjabi script without `□`, decisions logged in Section 1 & Section 10.
 
 ---
 
 ### Phase 1 — Data Collection & Annotation (PDF Task 1)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 1 (p. 1), Deliverable 1 (`data/raw/`), Deliverable 3 (`scripts/collect_data.py`)
 - **Tasks:**
-  - [ ] Define clear problem statement, business/NLP objectives (e.g., automated regional news categorization & conversational triage), and success criteria.
-  - [ ] Check `robots.txt` and headline archive depth across multiple regional Punjabi news portals (e.g., Punjabi Tribune, Jagbani, Ajit, Rozana Spokesman, BBC Punjabi) **for all 6 PDF classes** (`Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`) before scaling the scrape. Confirm each class has enough unique headlines (flag shortfalls early!).
-  - [ ] **Anti-source-bias rule:** Collect each class from **at least two portals** where possible, keeping a similar source mix across classes (record the `source × class` cross-tab in `source_metadata.json` so publisher style does not confound topic labels, especially for char n-grams!).
-  - [ ] Write reproducible `scripts/collect_data.py`:
-    - Primary collection: polite live web scraping / RSS fetching (custom User-Agent, `robots.txt` compliance check, 1–2s sleep delay, retries, pagination across section URLs, parse headline + mapped section label + source + URL + publication date + scrape timestamp).
-    - Note: live network requests must run outside the sandbox / on a networked environment.
-  - [ ] Save unmodified raw data to `data/raw/punjabi_news_raw.csv` (include `id`, `headline`, `label`, `raw_section`, `source`, `url`, `published_at`, `collected_at`).
-  - [ ] Write `data/raw/source_metadata.json` (source URLs, `robots.txt` check date/summary, collection window, raw row count, per-class & per-source counts, SHA-256 hash).
-  - [ ] Write `data/raw/annotation_guide.md`: document the section-to-label mapping rules, edge-case guidelines, ambiguity resolution, and perform a **manual spot-check / human verification** (e.g., inspect 100–200 random headlines across all 6 classes, correcting clear mislabels or reporting observed agreement / label-noise rate!).
+  - [x] Define clear problem statement, business/NLP objectives (automated regional news categorization & conversational triage), and success criteria.
+  - [x] Check `robots.txt` and headline archive depth across regional Punjabi news portals for all 6 PDF classes (`abp_punjabi`, `tv9_punjabi`, `punjabi_tribune`, `punjabi_jagran`, `jagbani`, `ptc_news` allowed; `news18_punjabi` skipped on 403).
+  - [x] **Anti-source-bias rule:** Collected every class from **at least two portals** (`source × class` cross-tab logged in `source_metadata.json`; note `Politics` skew of `98.3%` `abp_punjabi` / `96.5%` `video` explicitly flagged for Phase 2 & 9).
+  - [x] Write reproducible `scripts/collect_data.py` with polite 1–2s rate limiting, `robots.txt` checks, strict URL whitelisting, clean headline extraction (no badge leak), and `content_type` tracking.
+  - [x] Save unmodified raw data to `data/raw/punjabi_news_raw.csv` (`3,260` rows; `id`, `headline`, `label`, `content_type`, `raw_section`, `source`, `url`, `collected_at`).
+  - [x] Write `data/raw/source_metadata.json` (source URLs, `robots.txt` check log, collection window, raw/class/source/`content_type` counts, cross-tab, SHA-256 hash).
+  - [x] Write `data/raw/annotation_guide.md` and complete manual 100-headline spot-check (`data/raw/spot_check_100.csv`: `93` yes, `5` borderline, `2` no → `93%` strict / `98%` broad agreement).
   - [ ] *(Optional outside benchmark only)* Download `L3Cube-IndicNews` SHC Punjabi into `data/external/` strictly for optional external benchmarking on overlapping classes (`Sports`, `Education`, etc.) — **never** merge it into `data/raw/punjabi_news_raw.csv` or claim it as primary collected data.
-  - [ ] Verify ethical/privacy compliance: zero PII, public news headlines only, source attribution and rate-limiting documented.
+  - [x] Verify ethical/privacy compliance: zero PII, public news headlines only, source attribution and rate-limiting documented.
 - **Exit Criteria:** `scripts/collect_data.py` runs cleanly and produces `data/raw/punjabi_news_raw.csv`, `source_metadata.json`, and `annotation_guide.md`; spot-check findings documented.
 
 ---
@@ -493,9 +491,9 @@ f:\Work\SEM5\Convo AI\Project\
 
 | # | PDF Deliverable | Description | Repo Path | Ready? |
 |---|---|---|---|---|
-| 1 | Raw dataset | Original collected data with source info | `data/raw/` | `[ ]` |
+| 1 | Raw dataset | Original collected data with source info | `data/raw/` | `[x]` |
 | 2 | Processed dataset | Cleaned and annotated dataset (+ splits) | `data/processed/` | `[ ]` |
-| 3 | Data collection code | Scripts for API access or web scraping | `scripts/collect_data.py` | `[ ]` |
+| 3 | Data collection code | Scripts for API access or web scraping | `scripts/collect_data.py` | `[x]` |
 | 4 | Preprocessing notebook | Data cleaning, EDA, feature extraction | `notebooks/01_preprocessing_eda_features.ipynb` | `[ ]` |
 | 5 | ML notebook | ML implementation & hyperparameter tuning | `notebooks/02_ml_models.ipynb` | `[ ]` |
 | 6 | DNN notebook | Complete scratch neural network & experiments | `notebooks/03_dnn_scratch_experiments.ipynb` | `[ ]` |
