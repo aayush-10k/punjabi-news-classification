@@ -1,0 +1,116 @@
+{
+  "project": "UCS551 Punjabi News Classification (Short Headlines)",
+  "collection_version": "v2_clean_multiportal",
+  "target_classes": [
+    "Politics",
+    "Sports",
+    "Agriculture",
+    "Entertainment",
+    "Business",
+    "Education"
+  ],
+  "collection_started_at": "2026-12-26T16:14:31.466951+00:00",
+  "collection_finished_at": "2026-12-26T16:25:22.982755+00:00",
+  "total_raw_rows": 3260,
+  "class_counts": {
+    "Politics": 600,
+    "Sports": 583,
+    "Agriculture": 344,
+    "Entertainment": 533,
+    "Business": 600,
+    "Education": 600
+  },
+  "source_counts": {
+    "ptc_news": 10,
+    "abp_punjabi": 1959,
+    "punjabi_tribune": 85,
+    "jagbani": 28,
+    "punjabi_jagran": 40,
+    "tv9_punjabi": 1138
+  },
+  "content_type_counts": {
+    "article": 2681,
+    "video": 579
+  },
+  "source_x_class_crosstab": {
+    "ptc_news": {
+      "Politics": 10
+    },
+    "abp_punjabi": {
+      "Politics": 590,
+      "Sports": 290,
+      "Agriculture": 205,
+      "Entertainment": 300,
+      "Business": 279,
+      "Education": 295
+    },
+    "punjabi_tribune": {
+      "Sports": 30,
+      "Agriculture": 25,
+      "Business": 30
+    },
+    "jagbani": {
+      "Sports": 17,
+      "Business": 11
+    },
+    "punjabi_jagran": {
+      "Sports": 10,
+      "Agriculture": 10,
+      "Business": 10,
+      "Education": 10
+    },
+    "tv9_punjabi": {
+      "Sports": 236,
+      "Agriculture": 104,
+      "Entertainment": 233,
+      "Business": 270,
+      "Education": 295
+    }
+  },
+  "robots_check": {
+    "ptc_news": {
+      "Politics": "allowed"
+    },
+    "abp_punjabi": {
+      "Politics": "allowed",
+      "Sports": "allowed",
+      "Agriculture": "allowed",
+      "Entertainment": "allowed",
+      "Business": "allowed",
+      "Education": "allowed"
+    },
+    "punjabi_tribune": {
+      "Sports": "allowed",
+      "Agriculture": "allowed",
+      "Business": "allowed"
+    },
+    "jagbani": {
+      "Sports": "allowed",
+      "Business": "allowed"
+    },
+    "punjabi_jagran": {
+      "Sports": "allowed",
+      "Agriculture": "allowed",
+      "Entertainment": "allowed",
+      "Business": "allowed",
+      "Education": "allowed"
+    },
+    "tv9_punjabi": {
+      "Sports": "allowed",
+      "Agriculture": "allowed",
+      "Entertainment": "allowed",
+      "Business": "allowed",
+      "Education": "allowed"
+    }
+  },
+  "safeguards_applied": [
+    "Extracted ONLY headline text elements (eliminated ABP story-labels badge concatenation).",
+    "Strict per-portal/class URL whitelisting (removed jagbani/abp sidebar & cross-section contamination).",
+    "Excluded photo galleries, web stories, blogs, author/tag pages, and promo UI links.",
+    "Balanced multi-portal caps (up to 5 independent robots.txt-allowed portals).",
+    "Tracked content_type ('article' vs 'video') for transparency in Phase 2/9."
+  ],
+  "raw_csv_path": "data\\raw\\punjabi_news_raw.csv",
+  "raw_csv_sha256": "2b5b18398374f1050e9385e94c39655ca8be9af51e24fb327a76fe695f0e6092",
+  "ethics_and_privacy": "Publicly accessible news headlines only; zero PII/user comments; robots.txt checked and polite 1-2s rate limiting applied."
+}

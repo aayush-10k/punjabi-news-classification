@@ -2,8 +2,8 @@
 
 > **Purpose of this file:** Single source of truth for any developer or AI agent working on this repository. Read this file **first** before writing code or modifying anything. It contains the full assignment context, chosen project rationale, hard rules, every requirement from the PDF, phased implementation plan, exact current status, traceability checklists, and a handoff log.
 >
-> **Last updated:** 2026-12-24  
-> **Overall status:** `PHASE 0 — PLANNING COMPLETE / IMPLEMENTATION NOT STARTED (0% code written)`
+> **Last updated:** 2026-12-26  
+> **Overall status:** `PHASE 1 COMPLETE — 3,260 clean Gurmukhi headlines collected across 6 portals & verified (93% strict / 98% broad spot-check agreement)`
 
 ---
 
@@ -52,8 +52,8 @@ Legend: `[ ]` Not Started · `[~]` In Progress · `[x]` Completed · `[!]` Block
 
 | Phase | Name | PDF Mapping | Status | Completion |
 |---|---|---|---|---|
-| **0** | Scope Lock, Design & Environment Setup | Problem Statement | `[~]` | ~50% (Topic #1 & plan locked; env & folders not created; awaiting open decisions) |
-| **1** | Data Collection & Annotation | Task 1 (p. 1) | `[ ]` | 0% |
+| **0** | Scope Lock, Design & Environment Setup | Problem Statement | `[x]` | 100% (Python 3.9.13, `Nirmala UI` font, 12-core CPU checked, folders & config created) |
+| **1** | Data Collection & Annotation | Task 1 (p. 1) | `[x]` | 100% (3,260 raw rows, 6 portals, 0 dupes/nulls/bad URLs, 100-row spot-check done) |
 | **2** | EDA & Text Preprocessing | Task 2 (p. 1) | `[ ]` | 0% |
 | **3** | Feature Extraction & Dimensionality Reduction | Task 3 (p. 2) | `[ ]` | 0% |
 | **4** | Traditional ML Models & Hyperparameter Tuning | Task 4 (p. 2, p. 5) | `[ ]` | 0% |
@@ -576,4 +576,4 @@ Fill **only** with actual measured test-set results in Phase 9 (never pre-fill e
 ### Progress Log
 - **2026-12-23 | Phase 0 (Planning)** — Read full 8-page `Lab Assignment-Mini Project-UCS551.pdf`. Audited all 18 suggested project ideas against verified open datasets and PDF Tasks 1–9. Selected **#1 Punjabi News Classification (Short Headlines)** (retracted earlier #4 `IndicCMix` idea due to Unicode script leakage making Tasks 6–9 trivial). Identified 5 key traps (p. 2 vs. p. 5 ML models, NB vs. SVD non-negativity, standalone `src/optimizers.py`, Gurmukhi matplotlib font, CPU speed & reproducible data-collection script). Created `PROJECT_PLAN.md`. **Blocker / Next:** Awaiting user confirmation on data source (open corpus vs. live scraping/RSS), class count (6 vs. 10), and sample size (3k–5k).
 - **2026-12-24 | Phase 0 (Plan Review Fixes)** — Applied 3 review fixes to `PROJECT_PLAN.md`: (1) Switched primary data source to **own ethical web scraping / RSS collection** (directly fulfilling *"collect and annotate"*); moved `L3Cube-IndicNews` strictly to optional outside benchmark (`data/external/`). (2) Aligned target classes to **PDF p. 5's exact 6 classes** (`Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`), pending Phase 1 check of headline availability per section across portals. (3) Separated `B` (mini-batch size, used to average data loss/gradients) from `N_train` (total training set size, used to scale L1/L2 penalties & gradients `λ / N_train`) so regularization strength remains invariant across optimizers and batch-size sweeps. **Next:** Confirm target Punjabi news portals/size and begin Phase 0 env check + Phase 1.
-- **2026-12-24 | Phase 0 (Anti-Source-Bias Safeguard)** — Added publisher-confounding safeguard across Hard Constraint #14, Phase 1 (`≥ 2` portals per class + `source × class` cross-tab), Phase 2 (strip source names & recurring site prefixes/suffixes + inspect source mix), and Phase 9 (report test accuracy & Macro F1 per news source in error analysis). **Plan is locked and ready for Phase 0 env check & Phase 1.**
+- **2026-12-26 | Phase 1 Complete (v2 Clean Multi-Portal Scrape + Audit + Spot-Check)** — Audited v1 (1,804 rows) and caught 5 bugs (ABP `story-labels` badge leakage, `jagbani` sidebar noise, Telegram promo link, single-portal skew, size <3k). Discovered 3 more `robots.txt`-allowed pure Gurmukhi portals (`tv9_punjabi`, `punjabi_jagran`, `ptc_news`). Rewrote `scripts/collect_data.py` with strict URL whitelisting, clean `pagination-story-wrap` / `<h3>` extraction, balanced per-portal caps, and `content_type` tracking. Collected **3,260 clean raw headlines** (`Politics`: 600, `Sports`: 583, `Agriculture`: 344, `Entertainment`: 533, `Business`: 600, `Education`: 600) across **6 portals** (`abp_punjabi`: 1,959, `tv9_punjabi`: 1,138, `punjabi_tribune`: 85, `punjabi_jagran`: 40, `jagbani`: 28, `ptc_news`: 10). Installed all packages in `requirements.txt` (`pandas`, `scikit-learn`, `seaborn`, `jupyter`, `nbconvert`, `beautifulsoup4`, `requests`, `joblib`). Created `scripts/audit_raw_data.py` & `data/raw/spot_check_100.csv`: **0 nulls, 0 dupes, 0 bad URLs, 0 promo links, 0 badge leaks**. Completed 100-headline spot-check (**93% strict / 98% broad agreement**, 5 borderline, 2 mislabels — reconciled row-by-row in `data/raw/spot_check_100.csv` & `annotation_guide.md`) and logged Phase 2 cleaning rules (`| ABP Sanjha` tags: 349 pipe / 166 `| ABP`, `TV9` mentions, 6 `jagbani` social-share suffixes, 1 punct-stripped dupe, `Politics` video-title confound: `579/600` video vs. `0%` other classes). **Next:** Phase 2 (`src/preprocessing.py`, EDA, cleaning, Gurmukhi plots, stratified `train/val/test` splits).
