@@ -1,0 +1,22 @@
+{
+  "trial": 8,
+  "num_layers": 4,
+  "neurons": 32,
+  "hidden_dims": "[32, 32, 32, 32]",
+  "activation": "tanh",
+  "init": "he",
+  "optimizer": "momentum",
+  "lr": 0.1,
+  "batch_size": 32,
+  "epochs": 200,
+  "beta": 0.8,
+  "train_time_s": 5.121,
+  "final_train_loss": 0.0019,
+  "final_val_loss": 1.2461,
+  "best_val_loss": 0.4054,
+  "best_loss_epoch": 6,
+  "best_val_acc": 0.8712,
+  "best_val_macro_f1": 0.8626,
+  "best_f1_epoch": 25,
+  "final_val_macro_f1": 0.8234
+}

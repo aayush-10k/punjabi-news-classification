@@ -2,8 +2,8 @@
 
 > **Purpose of this file:** Single source of truth for any developer or AI agent working on this repository. Read this file **first** before writing code or modifying anything. It contains the full assignment context, chosen project rationale, hard rules, every requirement from the PDF, phased implementation plan, exact current status, traceability checklists, and a handoff log.
 >
-> **Last updated:** 2026-12-26  
-> **Overall status:** `PHASE 1 COMPLETE — 3,260 clean Gurmukhi headlines collected across 6 portals & verified (93% strict / 98% broad spot-check agreement)`
+> **Last updated:** 2026-12-27  
+> **Overall status:** `PROJECT 100% COMPLETE (PHASES 0–10) — All 9 PDF deliverables built, audited & packaged into UCS551_Punjabi_News_Classification_Submission.zip`
 
 ---
 
@@ -26,26 +26,22 @@
   - **Why #4 (IndicCMix code-mixed LID) was rejected:** Mixing Gurmukhi and Latin scripts lets models hit ~99–100% accuracy via Unicode script detection alone, making Tasks 6–9 flat and uninformative.
   - **Why #2 (`IndicVarna-100k`) was not picked as #1:** Machine-translated via Google Translate from English `dair-ai/emotion` rather than native Punjabi text.
 
-### Open Decisions Requiring User Confirmation (Before Phase 1 Starts)
-> **Agent note:** Do **not** silently guess these if the user has not confirmed them yet. Ask briefly before starting Phase 1 data collection.
+### Decisions Status (Locked & Completed)
+> **Status:** Core technical decisions were locked before Phase 1 and executed across Phases 0–10. Only author/group submission metadata remains for the user to fill in.
 
-| Decision | Recommended Default | Alternative / Outside Benchmark | Confirmed? |
+| Decision | Selected Choice | Alternative / Outside Benchmark | Confirmed? |
 |---|---|---|---|
-| **Data Source** | **Own ethical web scraping / RSS collection** from regional Punjabi news portals (e.g., Punjabi Tribune, Jagbani, Ajit, Rozana Spokesman, BBC Punjabi; run outside sandbox with internet). Satisfies *"collect and annotate"* directly. | Use `L3Cube-IndicNews` SHC Punjabi (`l3cube-pune/indic-nlp`) **strictly as an outside benchmark** (kept separate in `data/external/` — **not** the primary dataset!). | `[ ] PENDING` *(default locked to own scrape)* |
-| **Target Classes** | **PDF's exact 6 classes (p. 5):** `Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education` — verify target news sites have enough headlines in each during Phase 1 before full scraping. | Only if a PDF category lacks sufficient scraped headlines after checking multiple portals, document the shortfall & either handle as imbalance or agree on a replacement class with the user. | `[ ] PENDING` *(default locked to PDF's 6)* |
-| **Dataset Size** | **3,000–5,000** headlines total (~500–830/class target; matches PDF p. 6; fast CPU NumPy runs including SGD) | Smaller/larger count depending on live archive depth (document actual counts per class) | `[ ] PENDING` |
-| **Report Metadata** | Group members, roll numbers, instructor, submission date | — | `[ ] PENDING` |
+| **Data Source** | **Own ethical web scraping** from 6 `robots.txt`-allowed Punjabi news portals (`abp_punjabi`, `tv9_punjabi`, `punjabi_tribune`, `punjabi_jagran`, `jagbani`, `ptc_news`). Satisfies *"collect and annotate"* directly. | Optional external benchmark (`L3Cube-IndicNews` SHC Punjabi in `data/external/`) — not used as primary data. | `[x] DONE` |
+| **Target Classes** | **PDF's exact 6 classes (p. 5):** `Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`. | Verified across live portals in Phase 1. | `[x] DONE` |
+| **Dataset Size** | **3,260 raw / 3,257 cleaned** headlines (matches PDF p. 6 target range 3,000–5,000; fast CPU NumPy runs including SGD). | Actual per-class counts logged in `data/raw/source_metadata.json`. | `[x] DONE` |
+| **Report Metadata** | Group members, roll numbers, instructor, submission date (line 7 placeholder in `report/project_report.md`). | — | `[ ] PENDING` *(user fill before submitting)* |
 
 ---
 
 ## 2. Current Project Status & Workspace Snapshot
 
-### Current Files on Disk
-```text
-f:\Work\SEM5\Convo AI\Project\
-├── Lab Assignment-Mini Project-UCS551.pdf   (500 KB — original assignment spec)
-└── PROJECT_PLAN.md                          (this file)
-```
+### Current Files on Disk (All Phases 0–10 Complete)
+All deliverables laid out in Section 4 exist on disk and are packaged into `UCS551_Punjabi_News_Classification_Submission.zip` (`86` files, `20.26 MB`, CRC OK, `18` PNG plots). See `README.md` for the full deliverable map and reproduction commands.
 
 ### Phase Progress Tracker
 Legend: `[ ]` Not Started · `[~]` In Progress · `[x]` Completed · `[!]` Blocked / Waiting on User
@@ -54,20 +50,20 @@ Legend: `[ ]` Not Started · `[~]` In Progress · `[x]` Completed · `[!]` Block
 |---|---|---|---|---|
 | **0** | Scope Lock, Design & Environment Setup | Problem Statement | `[x]` | 100% (Python 3.9.13, `Nirmala UI` font, 12-core CPU checked, folders & config created) |
 | **1** | Data Collection & Annotation | Task 1 (p. 1) | `[x]` | 100% (3,260 raw rows, 6 portals, 0 dupes/nulls/bad URLs, 100-row spot-check done) |
-| **2** | EDA & Text Preprocessing | Task 2 (p. 1) | `[ ]` | 0% |
-| **3** | Feature Extraction & Dimensionality Reduction | Task 3 (p. 2) | `[ ]` | 0% |
-| **4** | Traditional ML Models & Hyperparameter Tuning | Task 4 (p. 2, p. 5) | `[ ]` | 0% |
-| **5** | Scratch NumPy DNN Core & Gradient Check | Task 5 (pp. 2–3) | `[ ]` | 0% |
-| **6** | Scratch Optimization Algorithms & Comparison | Task 6 (p. 3) | `[ ]` | 0% |
-| **7** | Scratch DNN Hyperparameter Tuning | Task 7 (p. 4) | `[ ]` | 0% |
-| **8** | Regularization & Generalization Analysis | Task 8 (p. 4) | `[ ]` | 0% |
-| **9** | Final Test Evaluation, Plots & Error Analysis | Task 9 & Sec. 5 (pp. 4–5, 7–8) | `[ ]` | 0% |
-| **10** | Final Report, README & ZIP Packaging | Sec. 6 (p. 8) | `[ ]` | 0% |
+| **2** | EDA & Text Preprocessing | Task 2 (p. 1) | `[x]` | 100% (3,257 cleaned, `70/15/15` splits, 0 leakage, 3 PNG plots, executed notebook) |
+| **3** | Feature Extraction & Dimensionality Reduction | Task 3 (p. 2) | `[x]` | 100% (5 reps, Chi2/MI/SVD, 2 plots, `dnn_features.npz`, executed NB01) |
+| **4** | Traditional ML Models & Hyperparameter Tuning | Task 4 (p. 2, p. 5) | `[x]` | 100% (6 models, 5-fold CV, `ml_*.joblib`, executed NB02) |
+| **5** | Scratch NumPy DNN Core & Gradient Check | Task 5 (pp. 2–3) | `[x]` | 100% (8 pure-NumPy modules, 9/9 grad checks `≤ 1.16e-8`, smoke tests OK) |
+| **6** | Scratch Optimization Algorithms & Comparison | Task 6 (p. 3) | `[x]` | 100% (6 controlled runs, `.npz` saved, plots `06` & `07` verified) |
+| **7** | Scratch DNN Hyperparameter Tuning | Task 7 (p. 4) | `[x]` | 100% (24-trial Random Search + 5 sweeps, plots `08`–`11` verified) |
+| **8** | Regularization & Generalization Analysis | Task 8 (p. 4) | `[x]` | 100% (L1/L2/Dropout/ES + underfit/overfit, `dnn_best.npz`, plots `12`–`13`) |
+| **9** | Final Test Evaluation, Plots & Error Analysis | Task 9 & Sec. 5 (pp. 4–5, 7–8) | `[x]` | 100% (13 models on `test.csv`, 18/18 plots, error/source audit, executed NB03) |
+| **10** | Final Report, README & ZIP Packaging | Sec. 6 (p. 8) | `[x]` | 100% (`report/project_report.md`, `README.md`, verified `20.26 MB` ZIP) |
 
-### Immediate Next Action for Incoming Agent
-1. Confirm the target Punjabi news portals (and report metadata later) with the user — **default is locked to our own scrape targeting the PDF's 6 classes** (`Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`) with `L3Cube-IndicNews` reserved strictly as an outside benchmark.
-2. Inspect the local Python environment (Python version, installed packages, CPU specs, available Gurmukhi fonts on Windows).
-3. Create the target folder layout (Section 4), `requirements.txt`, and `src/config.py`, then execute **Phase 1**.
+### Immediate Next Action (Manual User Step Only)
+1. Fill in group member names, roll numbers, instructor, and submission date on line 7 of `report/project_report.md` (and optionally export to `report/project_report.pdf`).
+2. Re-run `python scripts/package_submission.py` if you edit `report/project_report.md` or add a PDF export.
+3. Optional: commit and push Phases 2–10 to GitHub if desired.
 
 ---
 
@@ -208,259 +204,119 @@ f:\Work\SEM5\Convo AI\Project\
 ---
 
 ### Phase 2 — Exploratory Data Analysis & Preprocessing (PDF Task 2)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 2 (p. 1), Deliverable 2 (`data/processed/`), Deliverable 4 (`notebooks/01_preprocessing_eda_features.ipynb`), Plot: **Class distribution**
 - **Tasks:**
-  - [ ] Implement reusable text utilities in `src/preprocessing.py`:
-    - Unicode **NFC normalization** for Gurmukhi (standardizes composed vs. decomposed characters/nukta forms).
-    - Strip zero-width joiners/non-joiners (`\u200b`, `\u200c`, `\u200d`), BOM, HTML tags/entities, URLs, emails, extra whitespace.
-    - **Strip source names & recurring site-specific prefixes/suffixes** (e.g., portal names, trailing `| ...`, `- ...`, section tags, datelines/city prefixes that leak publisher identity).
-    - Normalize Gurmukhi danda (`।`, `॥`), punctuation, quotes, digits (ASCII & Gurmukhi `੦-੯`). Decide & document whether to retain loanword ASCII tokens or drop them (compare impact or justify clearly).
-    - Whitespace/regex Gurmukhi tokenization.
-    - Curated **Punjabi stopword list** (common Gurmukhi function words: `ਹੈ`, `ਹਨ`, `ਦਾ`, `ਦੇ`, `ਦੀ`, `ਦੀਆਂ`, `ਨੂੰ`, `ਵਿੱਚ`, `ਅਤੇ`, `ਤੋਂ`, `ਨੇ`, `ਇਹ`, `ਉਹ`, `ਕਿ`, `ਕਰ`, `ਕੀਤਾ`, `ਗਿਆ`, `ਹੋ`, `ਲਈ`, `ਨਾਲ`, `ਪਰ`, `ਵੀ`, `ਇੱਕ`, `ਜਾਂ`, `ਕੋਈ`, etc.) — store transparently in `src/preprocessing.py` and document source/curation.
-    - Drop very short / empty headlines after cleaning (e.g., `< 2` tokens).
-  - [ ] Perform data quality audit (log exact counts before & after each step into `data/processed/preprocessing_stats.json`):
-    - Missing/null values
-    - Exact duplicates & normalized duplicates
-    - Near-duplicates / conflicting labels (same headline assigned to >1 category!)
-    - Non-Punjabi / corrupted / encoding-error rows
-  - [ ] Analyze class distribution & statistical properties:
-    - Raw & cleaned sample counts + percentages per class *(plus `source × class` cross-tab check to verify balanced source mix!)*
-    - Headline length stats (mean, median, std, min, max, IQR in chars and words — before & after stopword removal)
-    - Vocabulary size, type-token ratio, OOV observations, top 15–20 tokens per class (with English glosses where helpful)
-  - [ ] **Class imbalance analysis:** Compute imbalance ratio (`max_class / min_class`). Decide & document strategy (stratified splits + class weights / train-only oversampling if heavily skewed; keep val/test untouched!).
-  - [ ] Generate & save EDA plots (`results/plots/`):
-    - `01_class_distribution.png` *(Required additional plot — raw vs. cleaned vs. split counts)*
-    - `02_headline_length_distribution.png` *(histograms/boxplots per class)*
-    - `03_top_tokens_per_class.png` *(rendered with Gurmukhi font!)*
-  - [ ] Perform **stratified** train / validation / test split (e.g., `70% / 15% / 15%` or `80% / 10% / 10%`, matching `SEED = 42`). Verify zero duplicate headline overlap across splits!
-  - [ ] Save `punjabi_news_cleaned.csv`, `train.csv`, `val.csv`, `test.csv`, and `preprocessing_stats.json`.
+  - [x] Implement reusable text utilities in `src/preprocessing.py`: Unicode NFC normalization, ZWSP-to-space / ZWJ-ZWNJ-BOM-HTML-URL-email cleanup, Jagbani social-share suffix removal, pipe-delimited video metadata & publisher stripping (`ABP Sanjha`, `TV9`/`ਭਾਰਤਵਰਸ਼`, etc.), section-prefix stripping, danda/punct/digit cleanup, Gurmukhi (+ code-mixed English) tokenization, deduplicated Punjabi + ordinal suffix + minimal English stopword list (`255` unique stopwords: `206` Punjabi + `49` English).
+  - [x] Perform data quality audit (logged to `data/processed/preprocessing_stats.json`): `0` nulls, `0` conflicts, `3` normalized dupes removed, `0` publisher remnants (`abp`/`sanjha`/`tv9`/`facebook`/`tumblr`).
+  - [x] Analyze class distribution & statistical properties (`source × class` cross-tab, `content_type` breakdown, raw vs cleaned lengths, vocab size `7,490` all / `6,219` Gurmukhi-only, `12.58%` English token share, top 10 tokens/class).
+  - [x] **Class imbalance analysis:** ratio `1.74` (mild); keep natural stratified splits and report Macro F1 alongside Accuracy.
+  - [x] Generate & visually inspect EDA plots (`results/plots/01_class_distribution.png`, `02_headline_length_distribution.png`, `03_top_tokens_per_class.png` rendered with `Nirmala UI` Gurmukhi font — zero tofu boxes!).
+  - [x] Perform **stratified** `70/15/15` split (`train`: 2,279, `val`: 489, `test`: 489; `SEED=42`; verified `0` overlap across splits).
+  - [x] Save `punjabi_news_cleaned.csv`, `train.csv`, `val.csv`, `test.csv`, `preprocessing_stats.json`, `results/tables/eda_source_x_class.csv`, and executed `notebooks/01_preprocessing_eda_features.ipynb` (Part 1).
 - **Exit Criteria:** Notebook `01_preprocessing_eda_features.ipynb` executes cleanly (Part 1: EDA & Preprocessing); zero nulls/dupes/cross-split leakage; Gurmukhi plot text renders cleanly.
 
 ---
 
 ### Phase 3 — Feature Extraction & Dimensionality Reduction (PDF Task 3)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 3 (p. 2), Sec. 4 recommendation (word vs. char TF-IDF, p. 6), Deliverable 4 (`01_preprocessing_eda_features.ipynb`)
 - **Tasks:**
-  - [ ] Fit feature extractors **on `train.csv` ONLY**, transform `val.csv` and `test.csv`:
-    1. **Bag of Words (BoW):** `CountVectorizer` (unigrams + bigrams, e.g., `ngram_range=(1, 2)`, `min_df=2`, tuned `max_features`).
-    2. **Word-level TF-IDF:** `TfidfVectorizer(analyzer="word", ngram_range=(1, 2), sublinear_tf=True, min_df=2)`.
-    3. **Character-level TF-IDF:** `TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=3)` *(excellent for Gurmukhi morphology & loanwords — directly addresses PDF p. 6!)*.
-    4. *(Optional bonus)* Combined Word + Char TF-IDF (`scipy.sparse.hstack`).
-  - [ ] Implement & compare **feature selection** and **dimensionality reduction** (fit on `train.csv` only):
-    - **Chi-square (`SelectKBest(chi2, k=...)`)** — non-negative! Compatible with `MultinomialNB`.
-    - **Mutual Information (`SelectKBest(mutual_info_classif, k=...)`)** — non-negative! Compatible with `MultinomialNB`.
-    - **Truncated SVD (`TruncatedSVD(n_components=...)`)** — report **cumulative explained variance ratio** (e.g., 50, 100, 200, 300 dims); explain why dense `PCA` is avoided on sparse high-dim text (memory/centering destroys sparsity), and optionally verify PCA on an already-dense reduced matrix if desired.
-  - [ ] Compare model performance **with vs. without** feature selection / dimensionality reduction using validation Macro F1 & Accuracy + feature count + runtime (e.g., Logistic Regression / Linear SVM / MultinomialNB on non-negative sets).
-  - [ ] Save comparison table (`results/tables/feature_comparison.csv`), explained-variance plot (`04_svd_explained_variance.png`), and feature comparison bar plot (`05_feature_extraction_comparison.png`).
-  - [ ] Select & document the exact feature matrices passed to:
-    - Phase 4 ML models (test BoW, Word TF-IDF, Char TF-IDF, Chi2/MI, SVD)
-    - Phase 5–8 Scratch NumPy DNN (pick a clean matrix fast enough for CPU NumPy & SGD while preserving realistic overfitting behavior — e.g., **Word TF-IDF top `k` via Chi-square or `max_features=1500–2500`** OR **`TruncatedSVD(n_components=200–300)`** — and document the accuracy/overfitting/runtime trade-off clearly! Note: if SVD underfits and rarely overfits, keep a sparse/top-K TF-IDF variant like `1000–2000` dims for the Phase 8 overfitting demonstration!).
-  - [ ] Persist fitted transformers/matrices cleanly in `data/features/`.
+  - [x] Fit feature extractors **on `train.csv` ONLY** (`scripts/run_phase3.py`), using `token_pattern=r"[^\s]+"` so Gurmukhi combining vowel marks stay intact (verified whole token `'ਜਨਵਰੀ'`): BoW (`4,481`), Word TF-IDF (`4,481`), Char n-gram TF-IDF (`17,455`), Word+Char TF-IDF (`21,936`), and Gurmukhi-only Word TF-IDF ablation (`3,843`, using `.fillna("")`).
+  - [x] Implement & compare **Chi-square** (`k=500, 1000, 1500, 2000`), **Mutual Information** (exact discrete MI on binary term presence, `k=500, 1000, 1500`), and **Truncated SVD** (`d=50, 100, 200, 300`; cum. variance `14.05% → 44.19%`; Word+Char `d=200` `37.27%`). Documented why dense PCA is omitted on raw sparse matrices.
+  - [x] Compare **with vs. without** reduction on `val.csv` using `LogisticRegression`, `LinearSVC`, and `MultinomialNB` (non-negative only!). Best: **`Char TF-IDF (3-5g)` + `LinearSVC` = `0.8834` Acc / `0.8768` Macro F1**.
+  - [x] Save `results/tables/feature_comparison.csv`, `svd_explained_variance.csv`, `04_svd_explained_variance.png`, and `05_feature_extraction_comparison.png` (visually verified).
+  - [x] Save cached transformers (`data/features/*.joblib`) and `data/features/dnn_features.npz` (`1,500`-dim Word TF-IDF + `200`-dim Word+Char SVD) for Phases 4–8.
+  - [x] Append and execute Phase 3 section in `notebooks/01_preprocessing_eda_features.ipynb` (all 15 cells clean).
 - **Exit Criteria:** All 3 representations + Chi2 + MI + Truncated SVD compared with & without reduction on validation set; no leakage; saved artifacts ready for Phase 4 & Phase 5.
 
 ---
 
 ### Phase 4 — Traditional Machine Learning Models & Tuning (PDF Task 4)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 4 (p. 2), Task 9 Table (p. 5), Deliverable 5 (`notebooks/02_ml_models.ipynb`)
 - **Tasks:**
-  - [ ] Implement **all 6** traditional ML classifiers (satisfies both p. 2 & p. 5!):
-    1. **K-Nearest Neighbors (`KNeighborsClassifier`)** — e.g., `n_neighbors`, `weights`, `metric` (`cosine`/`euclidean`).
-    2. **Decision Tree (`DecisionTreeClassifier`)** — e.g., `max_depth`, `min_samples_split`, `min_samples_leaf`, `criterion`.
-    3. **Random Forest (`RandomForestClassifier`)** — e.g., `n_estimators`, `max_depth`, `max_features`, `min_samples_leaf`.
-    4. **Naive Bayes (`MultinomialNB` / `ComplementNB`)** — e.g., `alpha`, `fit_prior` *(non-negative features ONLY!)*.
-    5. **Logistic Regression (`LogisticRegression`)** — e.g., `C`, `solver`, `max_iter`.
-    6. **Support Vector Machine (`SVC` or `LinearSVC` + `CalibratedClassifierCV`)** — e.g., `C`, `kernel` (`linear`/`rbf`) *(ensure probability scores exist for multi-class ROC-AUC!)*.
-  - [ ] Run **hyperparameter tuning** using `GridSearchCV` or `RandomizedSearchCV` with `StratifiedKFold(n_splits=5)` on **`train.csv` ONLY** (scoring=`f1_macro`).
-  - [ ] Use `sklearn.pipeline.Pipeline` inside CV so vectorization/selection/SVD never leaks across folds!
-  - [ ] Compare ML models across the feature representations from Phase 3 (at minimum: BoW vs. Word TF-IDF vs. Char TF-IDF, plus with vs. without Chi2/SVD) and log best hyperparams, mean CV Macro F1 ± std, validation metrics, **training time**, and **inference time**.
-  - [ ] Save best tuned estimator pipelines to `results/models/ml_*.joblib` and results table to `results/tables/ml_tuning_results.csv`.
-  - [ ] Save final test-set evaluation for Phase 9 (same test loop across ML and DNN for strict fairness).
+  - [x] Implemented & tuned **all 6** traditional ML classifiers in `scripts/run_phase4.py` (`KNeighborsClassifier`, `DecisionTreeClassifier`, `RandomForestClassifier`, `MultinomialNB` non-negative only, `LogisticRegression`, `CalibratedClassifierCV(LinearSVC)` for OvR ROC-AUC probabilities).
+  - [x] Used `sklearn.pipeline.Pipeline` + `FeatureUnion` inside `GridSearchCV` (`StratifiedKFold(5)`, scoring=`f1_macro`, `train.csv` only — zero leakage across CV folds; `test.csv` untouched!).
+  - [x] Compared across BoW, Word TF-IDF, Char TF-IDF, Word+Char TF-IDF (+ KNN `TruncatedSVD` ablation): `word_char_tfidf` won 5/6 models (`bow` won DT). Top CV: **LogReg `0.8953 ± 0.0074`**, **SVM `0.8949 ± 0.0060`**, **MultinomialNB `0.8797 ± 0.0075`** (Val winner: **NB `0.8853` Macro F1 / `0.9854` AUC** in `0.239s`).
+  - [x] Saved all 6 pipelines to `results/models/ml_*.joblib`, full summary to `results/tables/ml_tuning_results.csv` & `ml_best_val_summary.csv`, plot `ml_cv_vs_val_comparison.png`, and executed `notebooks/02_ml_models.ipynb` cleanly.
 - **Exit Criteria:** `02_ml_models.ipynb` runs top-to-bottom cleanly; all 6 tuned models saved with CV tables and timing recorded; zero leakage verified.
 
 ---
 
 ### Phase 5 — Scratch NumPy DNN Core & Gradient Verification (PDF Task 5)
-- **Status:** `[ ] Not Started`
-- **PDF Mapping:** Task 5 (pp. 2–3), Deliverable 6 (`03_dnn_scratch_experiments.ipynb`), modules in `src/`
+- **Status:** `[x] Completed`
+- **PDF Mapping:** Task 5 (pp. 2–3), Deliverable 6 (`03_dnn_scratch_experiments.ipynb` — created in Phases 6–9), Deliverable 7 (`src/optimizers.py`)
 - **Required Components Checklist (Every single row of PDF pp. 2–3 table):**
-  - [ ] `src/initializers.py` — Weight initialization:
-    - `random` (small Gaussian, e.g., `N(0, 0.01)` or configurable `scale`)
-    - `xavier` (Glorot uniform / normal: `std = sqrt(2 / (fan_in + fan_out))`)
-    - `he` (Kaiming normal: `std = sqrt(2 / fan_in)`)
-    - Biases initialized to zeros.
-  - [ ] `src/activations.py` — Forward & derivative functions:
-    - Hidden: `sigmoid`, `tanh`, `relu`, `leaky_relu` (configurable `alpha=0.01`)
-    - Output: `sigmoid` (binary) and numerically stable `softmax` (subtract row max before `exp`)
-  - [ ] `src/losses.py` — Loss & output gradients:
-    - `binary_cross_entropy` (with epsilon clipping `1e-12` for stability)
-    - `categorical_cross_entropy` (one-hot or integer labels, epsilon clipping)
-    - Support adding L1/L2 regularization penalty terms cleanly.
-  - [ ] `src/dnn.py` — Configurable `ScratchDNN` class (pure NumPy):
-    - Arbitrary hidden layer architecture via list, e.g., `hidden_dims=[128, 64]` (supports 1, 2, 3, 4+ layers without rewriting code!)
-    - Matrix-based forward propagation caching `(Z, A, dropout_mask)` per layer
-    - Manual backward propagation computing `dW_l, db_l` for every layer (including L1/L2/dropout terms when enabled)
-    - Parameter update hook delegating to any optimizer from `src/optimizers.py`
-    - Mini-batch generation with epoch shuffling (handles full batch `B=N_train`, SGD `B=1`, mini-batch `B=k`)
-    - `predict_proba(X)` and `predict(X)` on unseen data (dropout **disabled**!)
-    - Epoch history tracking: `train_loss`, `val_loss`, `train_acc`, `val_acc`, `val_macro_f1`, `num_updates`, `elapsed_time`
-    - `get_params_copy()` / `set_params()` so Phase 6 resets **identical initial weights** across all optimizers!
-    - Weight saving/loading via `np.savez`.
-  - [ ] `src/grad_check.py` — **Numerical finite-difference gradient checker**:
-    - Central difference `(L(θ + ε) - L(θ - ε)) / (2ε)` with `ε = 1e-5` in `float64`
-    - Verify **all 4** hidden activations (`sigmoid`, `tanh`, `relu`, `leaky_relu`), **both** `softmax + CCE` and `sigmoid + BCE`, multi-layer depth (e.g., 3 hidden layers), and later L1/L2/Dropout (with fixed mask)
-    - Assert relative error `< 1e-6` (use smooth/non-kink inputs for ReLU/L1 checks!).
+  - [x] `src/initializers.py` — `random`, `xavier` (Glorot normal), `he` (Kaiming normal), zero biases.
+  - [x] `src/activations.py` — `sigmoid`, `tanh`, `relu`, `leaky_relu` (+ derivatives), `sigmoid` & numerically stable `softmax` outputs.
+  - [x] `src/losses.py` — `binary_cross_entropy`, `categorical_cross_entropy` (`eps=1e-12`), combined output gradients averaged over batch size `B`.
+  - [x] `src/regularization.py` — L1, L2 (scaled by **`N_train`**, never `B`!), inverted dropout (train-only mask), `EarlyStopping` (restores best weights).
+  - [x] `src/optimizers.py` — Standalone Deliverable #7 implementing all 6 optimizers: `BatchGD`, `SGD`, `MiniBatchGD`, `MomentumGD`, `RMSProp`, `Adam`.
+  - [x] `src/dnn.py` — Configurable pure-NumPy `ScratchDNN` (`hidden_dims`, forward/backprop, mini-batch shuffling, `get_params_copy`/`set_params`, `predict_proba`/`predict`, history tracking, `save_weights`/`load_weights`, pure-NumPy macro F1).
+  - [x] `src/metrics.py` — Shared evaluation helper for Phase 9 (Accuracy, Macro/Weighted P/R/F1, OvR ROC-AUC, confusion matrix).
+  - [x] `src/grad_check.py` — **9/9 finite-difference checks passed in `float64`** (`max_rel_err` `5.05e-10` to `1.16e-08`, tolerance `1.0e-06`), including `N_train=50 != B=5` L1/L2 scaling and fixed-mask inverted dropout. Smoke test verified all 6 optimizers, update counts, weight save/load, and `EarlyStopping`.
 - **Exit Criteria:** Gradient checks pass (`< 1e-6`) for every activation/loss/layer combo; smoke test overfits a tiny synthetic dataset to confirm learning works; **zero** DL frameworks imported anywhere.
 
 ---
 
 ### Phase 6 — Scratch Optimization Algorithms & Controlled Comparison (PDF Task 6)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 6 (p. 3), Sec. 5 Mandatory Optimizer Plot (p. 7), Deliverable 7 (`src/optimizers.py`)
 - **Tasks:**
-  - [ ] Implement standalone `src/optimizers.py` with clean base interface (`update(params, grads)`, `reset()`) for **all 6 optimizers**:
-    1. **Batch Gradient Descent (`BatchGD`)** — full dataset per update (`batch_size = N_train`)
-    2. **Stochastic Gradient Descent (`SGD`)** — single sample per update (`batch_size = 1`)
-    3. **Mini-Batch Gradient Descent (`MiniBatchGD`)** — configurable `batch_size`
-    4. **Gradient Descent with Momentum (`MomentumGD`)** — velocity `v = β * v + (1 - β) * g` (or classical `v = β * v - lr * g`; document exact formula used!)
-    5. **RMSProp (`RMSProp`)** — `s = ρ * s + (1 - ρ) * g²`, update `lr * g / (sqrt(s) + ε)`
-    6. **Adam (`Adam`)** — first & second moments `m, v`, **bias correction** `m̂ = m / (1 - β₁^t)`, `v̂ = v / (1 - β₂^t)`, update `lr * m̂ / (sqrt(v̂) + ε)`
-  - [ ] Run **strictly controlled comparison** in `03_dnn_scratch_experiments.ipynb`:
-    - Identical architecture (e.g., `[128, 64]`, `ReLU` + `He` init, `Softmax + CCE`)
-    - **Identical deep-copied initial weights** across all 6 runs
-    - Identical train/val partitions
-    - Same epoch budget (and note differences in **number of parameter updates**: Batch GD = `E`, Mini-Batch = `E * ceil(N_train / B)`, SGD = `E * N_train`!)
-    - Document exact **learning rate, batch size, hyperparameters (`β`, `ρ`, `β₁`, `β₂`, `ε`), and computational budget** used for each optimizer.
-    - *(Important fairness note: also note if SGD needs a smaller LR such as `0.001` vs. Batch GD `0.1` for stability — either show fixed-LR + tuned-LR comparison clearly labeled!)*
-  - [ ] Measure & record all 6 PDF comparison criteria:
-    - Convergence rate (epochs / updates to reach target val loss threshold)
-    - Training time (wall-clock seconds)
-    - Number of parameter updates
-    - Final & best training and validation loss
-    - Classification performance (Val Accuracy, Macro F1; Test metrics evaluated in Phase 9!)
-    - Training stability (epoch-to-epoch loss variance / oscillation / spikes / divergence)
-  - [ ] Generate plots & tables:
-    - `06_optimizer_comparison_mandatory.png` — **Mini-Batch GD vs. Momentum vs. Adam** (PDF p. 7 mandatory 3-curve view!)
-    - `07_optimizer_comparison_all6.png` — All 6 optimizers (train & val loss curves + stability)
-    - `results/tables/optimizer_comparison.csv`
+  - [x] Standalone `src/optimizers.py` verified for all 6 optimizers (`BatchGD`, `SGD`, `MiniBatchGD`, `MomentumGD`, `RMSProp`, `Adam`).
+  - [x] Ran strictly controlled comparison in `scripts/run_phase6.py` (`200→128→64→6`, ReLU, He init, identical deep-copied initial weights, identical splits, `60` epochs, Word+Char SVD-200; `test.csv` untouched).
+  - [x] Logged all 6 PDF comparison criteria to `results/tables/optimizer_comparison.csv` & `results/metrics/phase6_optimizer_histories.json`, and saved all 6 `.npz` weights (`results/models/dnn_opt_*.npz`).
+  - [x] Generated & visually verified `06_optimizer_comparison_mandatory.png` (Mini-Batch GD vs Momentum vs Adam) and `07_optimizer_comparison_all6.png` (all 6 optimizers).
 - **Exit Criteria:** `src/optimizers.py` cleanly unit-tested and standalone; all 6 optimizer runs completed with identical initial weights & splits; both plots and metrics table generated.
 
 ---
 
 ### Phase 7 — Scratch DNN Hyperparameter Tuning (PDF Task 7)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 7 (p. 4), Sec. 5 Activation Plot (p. 7), Sec. 5 LR & Batch Size Plots (p. 8)
-- **Suggested Search Space from PDF p. 4 (Cover ALL 9 hyperparameters!):**
-  - Number of hidden layers: `[1, 2, 3, 4]`
-  - Neurons per hidden layer: `[16, 32, 64, 128]`
-  - Learning rate: `[0.1, 0.01, 0.001, 0.0001]`
-  - Batch size: `[16, 32, 64, 128]`
-  - Number of epochs: `[50, 100, 200]`
-  - Activation function: `[Sigmoid, Tanh, ReLU, Leaky ReLU]`
-  - Weight initialization: `[Random, Xavier, He]`
-  - Optimization algorithm: `[Mini-Batch GD, Momentum, RMSProp, Adam]`
-  - Momentum coefficient: `[0.8, 0.9, 0.99]`
 - **Tasks:**
-  - [ ] Write custom **Random Search** (e.g., 25–40 budgeted configurations on validation set, fixed seed) **plus** clean **controlled 1-factor-at-a-time sweeps** for required plots:
-    - Activation sweep: `Sigmoid` vs. `Tanh` vs. `ReLU` vs. `Leaky ReLU` (same arch, init matched or fixed — explain Xavier for Sigmoid/Tanh vs. He for ReLU/Leaky ReLU or test both!)
-    - Weight init sweep: `Random` vs. `Xavier` vs. `He`
-    - Learning rate sweep: `0.1`, `0.01`, `0.001`, `0.0001`
-    - Batch size sweep: `16`, `32`, `64`, `128`
-    - Momentum coeff sweep: `0.8`, `0.9`, `0.99`
-  - [ ] Log every trial (hyperparams, best val loss, best val acc, best val macro F1, best epoch, runtime) to `results/tables/dnn_hyperparam_search.csv`.
-  - [ ] Select best base configuration strictly on **validation** performance (never test!).
-  - [ ] Generate plots:
-    - `08_activation_comparison.png` *(Mandatory p. 7)*
-    - `09_learning_rate_comparison.png` *(Additional p. 8)*
-    - `10_batch_size_comparison.png` *(Additional p. 8)*
-    - *(Optional bonus)* `11_init_comparison.png` (Random vs. Xavier vs. He)
+  - [x] Implemented custom pure-NumPy Random Search (`24` trials, `SEED=42`) in `scripts/run_phase7.py` spanning all **9** PDF p. 4 hyperparameters (`layers`, `neurons`, `lr`, `batch_size`, `epochs`, `activation`, `init`, `optimizer`, `beta`). Best trial: **T08** `[32, 32, 32, 32]`, `tanh`, `he`, `momentum (lr=0.1, β=0.8)`, `B=32` → **`0.8712` Val Acc / `0.8626` Val Macro F1**.
+  - [x] Completed all controlled 1-factor sweeps: Activation (`Sigmoid 0.8576` best val F1 / `0.3896` loss), Learning Rate (`lr=0.0001` lowest loss `0.3958`; `lr=0.1` oscillates), Batch Size (`B=128` 2.1× faster than `B=16`), Weight Init (`Random N(0,0.01)` collapsed to `0.1238` vs `He 0.8637` / `Xavier 0.8635`), Momentum `β` (`β=0.8` lowest loss `0.3846`).
+  - [x] Saved `dnn_hyperparam_search.csv`, `dnn_controlled_sweeps.csv`, `phase7_best_config.json`, and visually verified `08_activation_comparison.png`, `09_learning_rate_comparison.png`, `10_batch_size_comparison.png`, and `11_init_comparison.png`.
 - **Exit Criteria:** Full search log saved; all 9 PDF hyperparameter dimensions explored; activation, LR, and batch-size plots generated from actual runs.
 
 ---
 
 ### Phase 8 — Regularization & Generalization Analysis (PDF Task 8)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Task 8 (p. 4), Sec. 5 Overfitting Analysis Plot (p. 7), Sec. 5 Regularization Comparison Plot (p. 8)
 - **Tasks:**
-  - [ ] Implement from scratch in `src/regularization.py` (integrated into `src/dnn.py`), using **`N_train` = total training set size** (NOT mini-batch size `B`) so regularization strength stays fixed across Batch GD, Mini-Batch GD, SGD, and all batch-size sweeps:
-    1. **L1 Regularization:** Loss penalty `+(λ / N_train) * Σ|W|`, gradient `+(λ / N_train) * sign(W)` *(also track sparsity % — fraction of near-zero weights!)*.
-    2. **L2 Regularization (Weight Decay):** Loss penalty `+(λ / (2 * N_train)) * ΣW²`, gradient `+(λ / N_train) * W`.
-    3. **Inverted Dropout:** During **training only**, sample mask `M ~ Bernoulli(1 - p)` and scale `A_drop = (A * M) / (1 - p)` (same mask in backprop!). Disabled completely at val/test inference!
-    4. **Early Stopping:** Monitor `val_loss` with configurable `patience` and `min_delta`; track & restore **best weights** (`deepcopy`).
-  - [ ] Verify L1 & L2 loss+gradients with `src/grad_check.py` (passing the same `n_train` used in the loss function!).
-  - [ ] Deliberately establish an **unregularized baseline** (sufficient capacity + enough epochs on sparse headline features) so train vs. validation overfitting clearly appears — *and also inspect an underfit small model (e.g., 1 layer, 16 neurons) for complete underfitting vs. overfitting discussion!*
-  - [ ] Run controlled comparisons (same arch, init, optimizer, splits):
-    - None (unregularized baseline)
-    - L1 (test 2–3 `λ` values)
-    - L2 (test 2–3 `λ` values)
-    - Inverted Dropout (test e.g., `p = 0.2, 0.3, 0.5`)
-    - Early Stopping (e.g., `patience = 10`)
-    - Best Combined Regularization (e.g., best L2 + Dropout + Early Stopping → **DNN – Best configuration**)
-  - [ ] Save best DNN weights to `results/models/dnn_best.npz` and metrics to `results/tables/regularization_comparison.csv`.
-  - [ ] Generate plots:
-    - `12_overfitting_analysis.png` *(Mandatory p. 7 — train loss vs. val loss clearly showing generalization gap before vs. after!)*
-    - `13_regularization_comparison.png` *(Additional p. 8 — bar/curve comparison of None, L1, L2, Dropout, Early Stopping, Combined)*
+  - [x] Verified scratch L1, L2 (`N_train`-scaled), inverted dropout, and early stopping in `src/regularization.py` + `src/grad_check.py`.
+  - [x] Ran controlled TF-IDF-1500 experiments in `scripts/run_phase8.py`: Underfit `[16]` (`va_F1=0.7561`), Unregularized `None` (`tr_L=0.0033`, `va_L=0.9724`, gap `+0.9691`, `va_F1=0.8207`), L1 (`λ=0.05`: **`65.9%` sparsity**, `va_L=0.7979`; `λ=0.1`: `69.1%`), L2 (`λ=2.0`: `va_L=0.6047`, −38%!), Inverted Dropout (`p=0.3`: `va_F1=0.8296`), Early Stopping (`va_L=0.4241`, **`va_F1=0.8493`**, 4.7× faster), Combined TF-IDF (`va_L=0.4308`, `va_F1=0.8430`).
+  - [x] Selected & saved overall best validation DNN to `results/models/dnn_best.npz` (**`SVD-200 [32,32,32,32] Tanh + L2(0.5) + Dropout(0.2) + ES`**, **`0.8576` Val Macro F1**, `0.4088` val loss, `0.69s`!) + `phase8_best_dnn_config.json`.
+  - [x] Saved `regularization_comparison.csv` and visually verified `12_overfitting_analysis.png` & `13_regularization_comparison.png`.
 - **Exit Criteria:** All 4 regularizers implemented from scratch, gradient-checked, compared cleanly; overfitting & regularization plots generated.
 
 ---
 
 ### Phase 9 — Final Evaluation, Mandatory Visualizations & Error Analysis (PDF Task 9 + Sec. 5)
-- **Status:** `[ ] Not Started`
-- **PDF Mapping:** Task 9 (pp. 4–5), Sec. 5 (pp. 7–8), Deliverable 8 (`results/`)
+- **Status:** `[x] Completed`
+- **PDF Mapping:** Task 9 (pp. 4–5), Sec. 5 (pp. 7–8), Deliverable 6 (`03_dnn_scratch_experiments.ipynb`), Deliverable 8 (`results/`)
 - **Tasks:**
-  - [ ] Evaluate **every model on the exact same untouched `test.csv`** using `src/metrics.py`:
-    - 6 Traditional ML models: `KNN`, `Decision Tree`, `Random Forest`, `Naive Bayes`, `Logistic Regression`, `SVM`
-    - 6 Controlled DNN Optimizer variants: `DNN – Batch GD`, `DNN – SGD`, `DNN – Mini-Batch GD`, `DNN – Momentum`, `DNN – RMSProp`, `DNN – Adam`
-    - Best tuned & regularized DNN: `DNN – Best configuration`
-  - [ ] Compute **all** required metrics (Task 9 pp. 4–5):
-    - Accuracy
-    - Precision (Macro & Weighted)
-    - Recall (Macro & Weighted)
-    - F1-score (Macro & Weighted)
-    - Confusion Matrix (raw counts & normalized)
-    - **ROC-AUC** (Multi-class **One-vs-Rest** Macro & Weighted using predicted probabilities)
-    - Training Time (s) & Inference Time (s / ms per 1,000 samples)
-  - [ ] Export master tables:
-    - `results/tables/final_comparison_pdf_format.csv` *(matches PDF p. 5 columns: `Model, Accuracy, Macro F1, Training time, Inference time`)*
-    - `results/tables/final_comparison_full.csv` *(includes Precision, Recall, Macro & Weighted F1, OvR ROC-AUC, Train/Inference time)*
-  - [ ] Generate remaining required plots:
-    - `14_ml_vs_dnn_performance.png` *(Mandatory p. 7 — grouped Accuracy & Macro F1 chart across ML & DNN models)*
-    - `15_confusion_matrices.png` *(Additional p. 8 — side-by-side best ML model vs. best scratch DNN)*
-    - `16_training_time_comparison.png` *(Additional p. 8 — all ML models + all 6 DNN optimizers)*
-    - *(Bonus)* `17_roc_curves_best_models.png` *(per-class OvR ROC curves for best ML & best DNN)*
-  - [ ] Perform thorough **Error Analysis** (`results/tables/error_analysis_samples.csv` + notebook markdown discussion):
-    - Extract 15–25 real misclassified test-set headlines (focusing on top confusion pairs and comparing ML vs. DNN errors — cases where DNN succeeds & ML fails, and vice versa).
-    - **Report test-set accuracy (and Macro F1) per news source** to verify models learned *topic* rather than *publisher writing style* (especially checking char n-gram TF-IDF vs. word-level TF-IDF).
-    - Categorize root causes: short/ambiguous headlines, overlapping topic vocabulary (e.g., *Politics vs. Agriculture*, *Politics vs. Business*, *Business vs. Agriculture*, *Education vs. Politics*), English loanwords/transliteration, rare/OOV tokens, stopword loss, or genuine editorial label noise.
-    - Include English translations/glosses alongside Gurmukhi headlines for readability in the report!
+  - [x] Evaluated **all 13 models** on the exact same untouched `test.csv` (`N=489`) in `scripts/run_phase9.py`: 6 ML + 6 DNN optimizers + `DNN – Best configuration`.
+  - [x] Computed all required metrics: Accuracy, Macro/Weighted P/R/F1, Confusion Matrices, Multi-class OvR ROC-AUC (Macro & Weighted), Train Time (s), Inference Time (ms & ms/1k).
+  - [x] Saved `final_comparison_pdf_format.csv`, `final_comparison_full.csv`, `per_source_accuracy.csv`, `per_content_type_accuracy.csv`, and `error_analysis_samples.csv` (verified zero NaNs & exact error-count cross-checks: SVM `44` errs = `0.9100`, DNN `57` errs = `0.8834`).
+  - [x] Generated & visually verified `14_ml_vs_dnn_performance.png`, `15_confusion_matrices.png`, `16_training_time_comparison.png`, and `17_roc_curves_best_models.png`.
+  - [x] Completed anti-source-bias audit (`abp_punjabi`: `0.9218`/`0.8980`, `tv9_punjabi`: `0.8994`/`0.8876`, `ptc_news`: `2/2` both!) and error complementarity analysis (`31` both wrong, `26` SVM-only right, `13` DNN-only right).
+  - [x] Built & executed `notebooks/03_dnn_scratch_experiments.ipynb` (all 7/7 code cells, `0` errors, `0` missing IDs, `0` NaN displays).
 - **Exit Criteria:** All tables & plots generated from real test-set predictions; error analysis grounded in real misclassified examples; visual checklist (Section 6) 100% checked.
 
 ---
 
 ### Phase 10 — Final Report, README & Submission ZIP Packaging (PDF Sec. 6)
-- **Status:** `[ ] Not Started`
+- **Status:** `[x] Completed`
 - **PDF Mapping:** Sec. 6 Submission Requirements (p. 8), Deliverable 9 (`report/`)
 - **Tasks:**
-  - [ ] Write `report/project_report.md` (and optionally convert to PDF/DOCX for submission) covering:
-    1. Title page / metadata & Abstract
-    2. Problem Statement, Objectives & Real-World Relevance
-    3. Dataset Collection, Annotation Procedure, Ethics & Privacy (Task 1)
-    4. EDA & Punjabi Text Preprocessing (Task 2 + EDA plots)
-    5. Feature Extraction & Dimensionality Reduction Analysis (Task 3)
-    6. Traditional ML Models & CV Tuning (Task 4)
-    7. Scratch NumPy DNN Architecture, Math & Gradient Check (Task 5)
-    8. Optimization Algorithms & Controlled Comparison (Task 6)
-    9. Hyperparameter Tuning Procedure & Sweeps (Task 7)
-    10. Regularization, Overfitting & Underfitting Analysis (Task 8)
-    11. Final Evaluation, Comparative Tables, Plots & Error Analysis (Task 9)
-    12. Key Observations, Limitations, Future Work & Conclusions
-    13. References (assignment PDF, dataset paper/repo, Python/NumPy/Scikit-learn docs)
-  - [ ] Write `README.md` with exact PowerShell setup & run instructions, folder map, and reproduction commands.
-  - [ ] Re-run all 3 notebooks cleanly from top to bottom (save executed outputs inside `.ipynb` files so graders see all results immediately!).
-  - [ ] Audit against **every single checkbox** in Sections 6 & 7 below (no forbidden imports, no broken paths, no missing plots, no tofu font boxes).
-  - [ ] Write & run `scripts/package_submission.py` to build a single clean ZIP file containing all 9 deliverables (exclude `__pycache__`, `.ipynb_checkpoints`, temp files, oversized caches).
+  - [x] Wrote complete `report/project_report.md` (12 sections: Abstract, Problem Statement, Data/Ethics/Spot-Check, EDA/Preprocessing, Features/Dim Reduction, 6 ML Models, Scratch DNN Math & 9/9 Gradient Checks, 6 Optimizers, Hyperparameter Sweeps, Regularization/Overfitting, Final 13-Model Test Table + Anti-Source-Bias Audit + Real Gurmukhi Error Analysis with English glosses, Limitations/Future Work/Conclusion, References) with **all 18/18 embedded plot links verified (`0` broken)**.
+  - [x] Finalized `README.md` with exact PowerShell reproduction commands, 9-deliverable map, and summary table.
+  - [x] Built & ran `scripts/package_submission.py` → `UCS551_Punjabi_News_Classification_Submission.zip` (`86` files, `20.26 MB`, **CRC OK, `21/21` required deliverable checks PASSED**).
+  - [ ] *(User step before submitting)* Fill in group member names, roll numbers, instructor, and submission date on the header line of `report/project_report.md` (and optionally export to PDF).
 - **Exit Criteria:** Single validated ZIP exists, extracts cleanly, contains all 9 PDF deliverables, and README matches actual files/commands.
 
 ---
@@ -469,21 +325,21 @@ f:\Work\SEM5\Convo AI\Project\
 
 | # | Visualization | PDF Status | Planned Filename (`results/plots/`) | Phase | Done? |
 |---|---|---|---|---|---|
-| 1 | **Optimizer comparison** (Mini-batch GD, Momentum, Adam) | **Mandatory (p. 7)** | `06_optimizer_comparison_mandatory.png` | 6 | `[ ]` |
-| 2 | **Overfitting analysis** (Training loss vs. Validation loss) | **Mandatory (p. 7)** | `12_overfitting_analysis.png` | 8 | `[ ]` |
-| 3 | **Activation function comparison** (Sigmoid, Tanh, ReLU, Leaky ReLU) | **Mandatory (p. 7)** | `08_activation_comparison.png` | 7 | `[ ]` |
-| 4 | **ML vs. DNN performance** (Accuracy & Macro F1) | **Mandatory (p. 7)** | `14_ml_vs_dnn_performance.png` | 9 | `[ ]` |
-| 5 | Learning rate comparison (`0.1, 0.01, 0.001, 0.0001`) | Additional (p. 8) | `09_learning_rate_comparison.png` | 7 | `[ ]` |
-| 6 | Batch size comparison (`16, 32, 64, 128`) | Additional (p. 8) | `10_batch_size_comparison.png` | 7 | `[ ]` |
-| 7 | Confusion matrices (best ML & best DNN) | Additional (p. 8) | `15_confusion_matrices.png` | 9 | `[ ]` |
-| 8 | Class distribution (raw, cleaned, splits) | Additional (p. 8) | `01_class_distribution.png` | 2 | `[ ]` |
-| 9 | Regularization comparison (None, L1, L2, Dropout, ES, Combined) | Additional (p. 8) | `13_regularization_comparison.png` | 8 | `[ ]` |
-| 10 | Training time comparison (ML + DNN optimizers) | Additional (p. 8) | `16_training_time_comparison.png` | 9 | `[ ]` |
-| 11 | All 6 optimizers comparison (Task 6 full curve) | Supplementary | `07_optimizer_comparison_all6.png` | 6 | `[ ]` |
-| 12 | Headline length distribution & top tokens per class | Supplementary | `02_headline_length_distribution.png`, `03_top_tokens_per_class.png` | 2 | `[ ]` |
-| 13 | SVD explained variance & feature representation comparison | Supplementary | `04_svd_explained_variance.png`, `05_feature_extraction_comparison.png` | 3 | `[ ]` |
-| 14 | Weight initialization comparison (Random, Xavier, He) | Supplementary | `11_init_comparison.png` | 7 | `[ ]` |
-| 15 | Multi-class OvR ROC curves (best ML & best DNN) | Supplementary | `17_roc_curves_best_models.png` | 9 | `[ ]` |
+| 1 | **Optimizer comparison** (Mini-batch GD, Momentum, Adam) | **Mandatory (p. 7)** | `06_optimizer_comparison_mandatory.png` | 6 | `[x]` |
+| 2 | **Overfitting analysis** (Training loss vs. Validation loss) | **Mandatory (p. 7)** | `12_overfitting_analysis.png` | 8 | `[x]` |
+| 3 | **Activation function comparison** (Sigmoid, Tanh, ReLU, Leaky ReLU) | **Mandatory (p. 7)** | `08_activation_comparison.png` | 7 | `[x]` |
+| 4 | **ML vs. DNN performance** (Accuracy & Macro F1) | **Mandatory (p. 7)** | `14_ml_vs_dnn_performance.png` | 9 | `[x]` |
+| 5 | Learning rate comparison (`0.1, 0.01, 0.001, 0.0001`) | Additional (p. 8) | `09_learning_rate_comparison.png` | 7 | `[x]` |
+| 6 | Batch size comparison (`16, 32, 64, 128`) | Additional (p. 8) | `10_batch_size_comparison.png` | 7 | `[x]` |
+| 7 | Confusion matrices (best ML & best DNN) | Additional (p. 8) | `15_confusion_matrices.png` | 9 | `[x]` |
+| 8 | Class distribution (raw, cleaned, splits) | Additional (p. 8) | `01_class_distribution.png` | 2 | `[x]` |
+| 9 | Regularization comparison (None, L1, L2, Dropout, ES, Combined) | Additional (p. 8) | `13_regularization_comparison.png` | 8 | `[x]` |
+| 10 | Training time comparison (ML + DNN optimizers) | Additional (p. 8) | `16_training_time_comparison.png` | 9 | `[x]` |
+| 11 | All 6 optimizers comparison (Task 6 full curve) | Supplementary | `07_optimizer_comparison_all6.png` | 6 | `[x]` |
+| 12 | Headline length distribution & top tokens per class | Supplementary | `02_headline_length_distribution.png`, `03_top_tokens_per_class.png` | 2 | `[x]` |
+| 13 | SVD explained variance & feature representation comparison | Supplementary | `04_svd_explained_variance.png`, `05_feature_extraction_comparison.png` | 3 | `[x]` |
+| 14 | Weight initialization comparison (Random, Xavier, He) | Supplementary | `11_init_comparison.png` | 7 | `[x]` |
+| 15 | Multi-class OvR ROC curves (best ML & best DNN) | Supplementary | `17_roc_curves_best_models.png` | 9 | `[x]` |
 
 ---
 
@@ -492,36 +348,36 @@ f:\Work\SEM5\Convo AI\Project\
 | # | PDF Deliverable | Description | Repo Path | Ready? |
 |---|---|---|---|---|
 | 1 | Raw dataset | Original collected data with source info | `data/raw/` | `[x]` |
-| 2 | Processed dataset | Cleaned and annotated dataset (+ splits) | `data/processed/` | `[ ]` |
+| 2 | Processed dataset | Cleaned and annotated dataset (+ splits) | `data/processed/` | `[x]` |
 | 3 | Data collection code | Scripts for API access or web scraping | `scripts/collect_data.py` | `[x]` |
-| 4 | Preprocessing notebook | Data cleaning, EDA, feature extraction | `notebooks/01_preprocessing_eda_features.ipynb` | `[ ]` |
-| 5 | ML notebook | ML implementation & hyperparameter tuning | `notebooks/02_ml_models.ipynb` | `[ ]` |
-| 6 | DNN notebook | Complete scratch neural network & experiments | `notebooks/03_dnn_scratch_experiments.ipynb` | `[ ]` |
-| 7 | Optimization module | Scratch implementation of optimization algorithms | `src/optimizers.py` (+ `src/` helpers) | `[ ]` |
-| 8 | Experimental results | Tables, graphs and comparative analysis | `results/` | `[ ]` |
-| 9 | Project report | Methodology, experiments, observations, conclusions | `report/project_report.md` (and PDF) | `[ ]` |
+| 4 | Preprocessing notebook | Data cleaning, EDA, feature extraction | `notebooks/01_preprocessing_eda_features.ipynb` | `[x]` |
+| 5 | ML notebook | ML implementation & hyperparameter tuning | `notebooks/02_ml_models.ipynb` | `[x]` |
+| 6 | DNN notebook | Complete scratch neural network & experiments | `notebooks/03_dnn_scratch_experiments.ipynb` | `[x]` |
+| 7 | Optimization module | Scratch implementation of optimization algorithms | `src/optimizers.py` (+ `src/` helpers) | `[x]` |
+| 8 | Experimental results | Tables, graphs and comparative analysis | `results/` | `[x]` |
+| 9 | Project report | Methodology, experiments, observations, conclusions | `report/project_report.md` (and PDF) | `[x]` |
 
 ---
 
 ## 8. Final Reporting Table Schema (PDF p. 5 + Full Task 9 Metrics)
 
-Fill **only** with actual measured test-set results in Phase 9 (never pre-fill estimates!):
+Measured on untouched independent `test.csv` (`N = 489` headlines, verified in `results/tables/final_comparison_full.csv`):
 
 | Model | Accuracy | Macro P | Macro R | Macro F1 | Weighted F1 | OvR ROC-AUC | Train Time (s) | Inference Time (ms) |
 |---|---|---|---|---|---|---|---|---|
-| K-Nearest Neighbors | — | — | — | — | — | — | — | — |
-| Decision Tree | — | — | — | — | — | — | — | — |
-| Random Forest | — | — | — | — | — | — | — | — |
-| Naive Bayes (`MultinomialNB`) | — | — | — | — | — | — | — | — |
-| Logistic Regression | — | — | — | — | — | — | — | — |
-| SVM | — | — | — | — | — | — | — | — |
-| DNN – Batch GD | — | — | — | — | — | — | — | — |
-| DNN – SGD | — | — | — | — | — | — | — | — |
-| DNN – Mini-Batch GD | — | — | — | — | — | — | — | — |
-| DNN – Momentum | — | — | — | — | — | — | — | — |
-| DNN – RMSProp | — | — | — | — | — | — | — | — |
-| DNN – Adam | — | — | — | — | — | — | — | — |
-| DNN – Best configuration | — | — | — | — | — | — | — | — |
+| K-Nearest Neighbors | `0.8609` | `0.8660` | `0.8549` | `0.8589` | `0.8610` | `0.9798` | `0.232` | `63.64` |
+| Decision Tree | `0.7689` | `0.7894` | `0.7617` | `0.7706` | `0.7723` | `0.8575` | `0.210` | `5.49` |
+| Random Forest | `0.8221` | `0.8541` | `0.8100` | `0.8219` | `0.8248` | `0.9733` | `1.313` | `93.65` |
+| Naive Bayes (`MultinomialNB`) | `0.8773` | `0.8777` | `0.8736` | `0.8748` | `0.8768` | `0.9854` | `0.239` | `30.34` |
+| Logistic Regression | `0.8916` | `0.8954` | `0.8850` | `0.8889` | `0.8919` | `0.9863` | `0.735` | `29.35` |
+| **SVM** *(calibrated LinearSVC)* | **`0.9100`** | **`0.9141`** | **`0.9018`** | **`0.9063`** | **`0.9096`** | **`0.9875`** | `0.370` | `32.10` |
+| DNN – Batch GD | `0.4151` | `0.3889` | `0.3836` | `0.3541` | `0.3809` | `0.7478` | `1.335` | `0.87` |
+| DNN – SGD | `0.8834` | `0.8850` | `0.8768` | `0.8802` | `0.8837` | `0.9828` | `22.738` | `0.64` |
+| DNN – Mini-Batch GD | `0.8773` | `0.8824` | `0.8667` | `0.8724` | `0.8774` | `0.9832` | `1.567` | `0.62` |
+| DNN – Momentum | `0.8814` | `0.8776` | `0.8751` | `0.8761` | `0.8808` | `0.9836` | `1.660` | `0.73` |
+| DNN – RMSProp | `0.8609` | `0.8625` | `0.8584` | `0.8600` | `0.8609` | `0.9794` | `1.922` | `0.75` |
+| DNN – Adam | `0.8671` | `0.8728` | `0.8641` | `0.8677` | `0.8673` | `0.9788` | `2.557` | `0.66` |
+| **DNN – Best configuration** | **`0.8834`** | **`0.8892`** | **`0.8767`** | **`0.8815`** | **`0.8839`** | **`0.9828`** | `0.690` | `0.81` |
 
 ---
 
@@ -574,4 +430,14 @@ Fill **only** with actual measured test-set results in Phase 9 (never pre-fill e
 ### Progress Log
 - **2026-12-23 | Phase 0 (Planning)** — Read full 8-page `Lab Assignment-Mini Project-UCS551.pdf`. Audited all 18 suggested project ideas against verified open datasets and PDF Tasks 1–9. Selected **#1 Punjabi News Classification (Short Headlines)** (retracted earlier #4 `IndicCMix` idea due to Unicode script leakage making Tasks 6–9 trivial). Identified 5 key traps (p. 2 vs. p. 5 ML models, NB vs. SVD non-negativity, standalone `src/optimizers.py`, Gurmukhi matplotlib font, CPU speed & reproducible data-collection script). Created `PROJECT_PLAN.md`. **Blocker / Next:** Awaiting user confirmation on data source (open corpus vs. live scraping/RSS), class count (6 vs. 10), and sample size (3k–5k).
 - **2026-12-24 | Phase 0 (Plan Review Fixes)** — Applied 3 review fixes to `PROJECT_PLAN.md`: (1) Switched primary data source to **own ethical web scraping / RSS collection** (directly fulfilling *"collect and annotate"*); moved `L3Cube-IndicNews` strictly to optional outside benchmark (`data/external/`). (2) Aligned target classes to **PDF p. 5's exact 6 classes** (`Politics`, `Sports`, `Agriculture`, `Entertainment`, `Business`, `Education`), pending Phase 1 check of headline availability per section across portals. (3) Separated `B` (mini-batch size, used to average data loss/gradients) from `N_train` (total training set size, used to scale L1/L2 penalties & gradients `λ / N_train`) so regularization strength remains invariant across optimizers and batch-size sweeps. **Next:** Confirm target Punjabi news portals/size and begin Phase 0 env check + Phase 1.
-- **2026-12-26 | Phase 1 Complete (v2 Clean Multi-Portal Scrape + Audit + Spot-Check)** — Audited v1 (1,804 rows) and caught 5 bugs (ABP `story-labels` badge leakage, `jagbani` sidebar noise, Telegram promo link, single-portal skew, size <3k). Discovered 3 more `robots.txt`-allowed pure Gurmukhi portals (`tv9_punjabi`, `punjabi_jagran`, `ptc_news`). Rewrote `scripts/collect_data.py` with strict URL whitelisting, clean `pagination-story-wrap` / `<h3>` extraction, balanced per-portal caps, and `content_type` tracking. Collected **3,260 clean raw headlines** (`Politics`: 600, `Sports`: 583, `Agriculture`: 344, `Entertainment`: 533, `Business`: 600, `Education`: 600) across **6 portals** (`abp_punjabi`: 1,959, `tv9_punjabi`: 1,138, `punjabi_tribune`: 85, `punjabi_jagran`: 40, `jagbani`: 28, `ptc_news`: 10). Installed all packages in `requirements.txt` (`pandas`, `scikit-learn`, `seaborn`, `jupyter`, `nbconvert`, `beautifulsoup4`, `requests`, `joblib`). Created `scripts/audit_raw_data.py` & `data/raw/spot_check_100.csv`: **0 nulls, 0 dupes, 0 bad URLs, 0 promo links, 0 badge leaks**. Completed 100-headline spot-check (**93% strict / 98% broad agreement**, 5 borderline, 2 mislabels — reconciled row-by-row in `data/raw/spot_check_100.csv` & `annotation_guide.md`) and logged Phase 2 cleaning rules (`| ABP Sanjha` tags: 349 pipe / 166 `| ABP`, `TV9` mentions, 6 `jagbani` social-share suffixes, 1 punct-stripped dupe, `Politics` video-title confound: `579/600` video vs. `0%` other classes). **Next:** Phase 2 (`src/preprocessing.py`, EDA, cleaning, Gurmukhi plots, stratified `train/val/test` splits).
+- **2026-12-26 | Phase 1 Complete (v2 Clean Multi-Portal Scrape + Audit + Spot-Check)** — Audited v1 (1,804 rows) and caught 5 bugs (ABP `story-labels` badge leakage, `jagbani` sidebar noise, Telegram promo link, single-portal skew, size <3k). Discovered 3 more `robots.txt`-allowed pure Gurmukhi portals (`tv9_punjabi`, `punjabi_jagran`, `ptc_news`). Rewrote `scripts/collect_data.py` with strict URL whitelisting, clean `pagination-story-wrap` / `<h3>` extraction, balanced per-portal caps, and `content_type` tracking. Collected **3,260 clean raw headlines** (`Politics`: 600, `Sports`: 583, `Agriculture`: 344, `Entertainment`: 533, `Business`: 600, `Education`: 600) across **6 portals** (`abp_punjabi`: 1,959, `tv9_punjabi`: 1,138, `punjabi_tribune`: 85, `punjabi_jagran`: 40, `jagbani`: 28, `ptc_news`: 10). Installed all packages in `requirements.txt`. Created `scripts/audit_raw_data.py` & `data/raw/spot_check_100.csv`: **0 nulls, 0 dupes, 0 bad URLs, 0 promo links, 0 badge leaks**. Completed 100-headline spot-check (**93% strict / 98% broad agreement**, 5 borderline, 2 mislabels).
+- **2026-12-26 | Phase 2 Complete (Preprocessing, EDA, Gurmukhi Plots & Splits)** — Built `src/preprocessing.py` (NFC norm, zero-width/HTML/URL cleanup, Jagbani social-share stripping, pipe-delimited video tag & publisher stripping, section-prefix removal, curated Punjabi + ordinal suffix + minimal English stopwords), `scripts/run_phase2.py`, and executed `notebooks/01_preprocessing_eda_features.ipynb` (Part 1). Cleaned **3,260 → 3,257** rows (`0` nulls, `0` conflicts, `3` normalized dupes removed, `0` publisher remnants). Stratified `70/15/15` split (`train`: 2,279, `val`: 489, `test`: 489; `0` cross-split overlap). Vocab: `7,490` all cleaned / `6,219` Gurmukhi-only (`12.58%` English share). Visually verified `01_class_distribution.png`, `02_headline_length_distribution.png`, `03_top_tokens_per_class.png` (`Nirmala UI`, no tofu boxes; caught & fixed legend overlap and stray `ਵੀਂ`/`ਵਾਂ`/`ਵੇਂ` ordinal suffixes). Noted `Politics` median cleaned length is ~7 words vs. 11–12 words in other classes due to video-tag stripping. **Next:** Phase 3 (Feature Extraction & Dimensionality Reduction: BoW, Word TF-IDF, Char n-gram TF-IDF, Chi-square, MI, Truncated SVD).
+- **2026-12-27 | Phase 3 Complete (Feature Extraction & Dim Reduction)** — Built `scripts/run_phase3.py` (using `token_pattern=r"[^\s]+"` so Gurmukhi combining vowel marks stay intact). Fitted strictly on `train.csv`: BoW (`4,481`), Word TF-IDF (`4,481`), Char TF-IDF (`17,455`), Word+Char TF-IDF (`21,936`), Gurmukhi-only ablation (`3,843`), Chi-square, exact binary Mutual Information, and TruncatedSVD (`d=50–300`, cum. var `14.05%–44.19%`; Word+Char `d=200` `37.27%`). Top val result: **`Char TF-IDF (3-5g)` + `LinearSVC` = `0.8834` Acc / `0.8768` Macro F1**. Dropping English tokens lowered F1 by ~2.0–3.1 pts; `Chi2 (k=500)` beat full Word TF-IDF for `LinearSVC` (`0.8676` vs `0.8637`). Saved `feature_comparison.csv`, `04_svd_explained_variance.png`, `05_feature_extraction_comparison.png`, `data/features/dnn_features.npz` (`1,500`-dim Word TF-IDF + `200`-dim Word+Char SVD), and executed all 15 cells of `notebooks/01_preprocessing_eda_features.ipynb`. **Next:** Phase 4 (6 Traditional ML Models + 5-fold Stratified CV Tuning).
+- **2026-12-27 | Phase 4 Complete (6 Traditional ML Models + 5-Fold CV)** — Built `scripts/run_phase4.py` tuning KNN, Decision Tree, Random Forest, MultinomialNB (non-negative only), Logistic Regression, and calibrated Linear SVM via leak-free `Pipeline`/`FeatureUnion` + 5-fold `StratifiedKFold` `GridSearchCV` on `train.csv` (`test.csv` untouched). Best CV Macro F1: LogReg `0.8953 ± 0.0074` (`word_char_tfidf`), SVM `0.8949 ± 0.0060`, MultinomialNB `0.8797 ± 0.0075` (Val Acc `0.8896`, F1 `0.8853`, AUC `0.9854` in `0.239s`), KNN `0.8586 ± 0.0065` (beat SVD-200 `0.8453`), RF `0.8265 ± 0.0090`, DT `0.7586 ± 0.0188` (`bow`). Saved `results/models/ml_*.joblib`, `ml_tuning_results.csv`, `ml_best_val_summary.csv`, `ml_cv_vs_val_comparison.png`, and executed `notebooks/02_ml_models.ipynb` (Deliverable #5). **Next:** Phase 5 (Scratch NumPy DNN core + finite-difference gradient check).
+- **2026-12-27 | Phase 5 Complete (Pure NumPy Scratch DNN Core & Gradient Check)** — Built `src/initializers.py`, `src/activations.py`, `src/losses.py`, `src/regularization.py` (L1/L2 scaled strictly by `N_train`, never `B`), standalone `src/optimizers.py` (Deliverable #7: `BatchGD`, `SGD`, `MiniBatchGD`, `MomentumGD`, `RMSProp`, `Adam`), `src/dnn.py`, `src/metrics.py`, and `src/grad_check.py`. Zero DL frameworks imported. **9/9 finite-difference gradient checks passed** (`5.05e-10` to `1.16e-08`, tol `1e-6`), including `N_train=50 != B=5` and fixed-mask inverted dropout. Smoke test verified all 6 optimizers, exact update counts, `.npz` round-trip, and `EarlyStopping`. **Next:** Phase 6 (Controlled 6-optimizer comparison & plots).
+- **2026-12-27 | Phase 6 Complete (Controlled 6-Optimizer Comparison)** — Ran `scripts/run_phase6.py` (`200→128→64→6`, ReLU, He init, identical deep-copied initial weights, 60 epochs, `SEED=42`, Word+Char SVD-200). Results (final / best val loss / best val F1 / time / updates): `Batch GD` (`1.7231` / `1.7231@60` / `0.3591` / `1.33s` / `60`), `SGD (B=1)` (`0.4812` / `0.3875@29` / `0.8655` / `22.74s` / `136,740`), `Mini-Batch GD` (`0.4489` / `0.3907@34` / `0.8637` / `1.57s` / `4,320`), `Momentum` (`0.4466` / **`0.3860@29`** / `0.8566` / `1.66s` / `4,320`, smoother `stab=0.0478`), `RMSProp` (`1.5526` / `0.3885@6` / `0.8641` / `1.92s` / `4,320`, severe late overfitting), `Adam` (`0.8943` / `0.4120@6` / `0.8506` / `2.56s` / `4,320`, fast convergence + overfitting). Saved `optimizer_comparison.csv`, `phase6_optimizer_histories.json`, `dnn_opt_*.npz`, and visually verified `06_optimizer_comparison_mandatory.png` & `07_optimizer_comparison_all6.png`. **Next:** Phase 7 (Scratch DNN hyperparameter tuning + activation/LR/batch-size/init plots).
+- **2026-12-27 | Phase 7 Complete (Hyperparameter Tuning & Controlled Sweeps)** — Built & ran `scripts/run_phase7.py`: 24-trial pure-NumPy Random Search across all 9 PDF hyperparams (best **T08**: `[32,32,32,32]`, `tanh`, `he`, `momentum`, `lr=0.1`, `β=0.8`, `B=32` → `0.8712` Val Acc / `0.8626` Macro F1) + 5 controlled 1-factor sweeps (`activation`, `lr`, `batch_size`, `init`, `beta`). Key findings: `Sigmoid (Xavier)` best loss (`0.3896`), `Random N(0,0.01)` collapsed (`0.1238` F1 vs `He 0.8637`), `B=128` 2.1× faster than `B=16`, `lr=0.0001` lowest loss (`0.3958`), `β=0.8` best momentum (`0.3846`). Saved CSVs, `phase7_best_config.json`, and verified plots `08`–`11`. **Next:** Phase 8 (L1, L2, inverted dropout, early stopping + overfitting/regularization plots `12`–`13`).
+- **2026-12-27 | Phase 8 Complete (Regularization & Generalization)** — Ran `scripts/run_phase8.py` on TF-IDF-1500 (`N_train=2,279` scaling). Unregularized `[128,64]` overfit sharply (`tr_L=0.0033`, `va_L=0.9724`, gap `+0.9691`, `va_F1=0.8207`). L1 (`λ=0.05`) achieved `65.9%` sparsity (`va_L=0.7979`); L2 (`λ=2.0`) cut val loss 38% (`0.6047`); Inverted Dropout (`p=0.3`) raised F1 to `0.8296`; Early Stopping cut val loss 56% (`0.4241`, `va_F1=0.8493`, 4.7× faster). Best overall val DNN saved to `results/models/dnn_best.npz`: **`SVD-200 [32,32,32,32] Tanh + L2(0.5) + DO(0.2) + ES`** (**`0.8576` Val Macro F1**, `0.4088` val loss, `0.69s`). Verified `12_overfitting_analysis.png` & `13_regularization_comparison.png`. **Next:** Phase 9 (Independent test-set evaluation of ALL 6 ML + 6 DNN optimizers + best DNN, plots `14`–`17`, error analysis + per-source/per-content-type accuracy, and executed `03_dnn_scratch_experiments.ipynb`).
+- **2026-12-27 | Phase 9 Complete (Final Test Evaluation, Plots 14–17, Error Analysis & NB03)** — Ran `scripts/run_phase9.py` on untouched `test.csv` (`N=489`) across all 13 models. Top overall: **SVM `0.9100` Acc / `0.9063` Macro F1 / `0.9875` AUC**; #2 **LogReg `0.8889` F1**; #3 **`DNN – Best configuration` `0.8834` Acc / `0.8815` Macro F1 / `0.9828` AUC** (`0.69s` train, `0.81 ms` inf — beat NB, KNN, RF, DT!). Per-source check: `abp_punjabi` (`0.9218`/`0.8980`) vs `tv9_punjabi` (`0.8994`/`0.8876`), `ptc_news` `2/2` both! Errors: `31` both wrong, `26` SVM-only right, `13` DNN-only right. Built & executed `notebooks/03_dnn_scratch_experiments.ipynb` (Deliverable #6: `7/7` code cells, `0` errors). Full audit PASSED (`18/18` plots, `0` NaNs, `0` banned DL imports, exact error-count matches). **Next:** Phase 10 (Final written report `report/project_report.md`, final `README.md`, and clean ZIP submission packager).
+- **2026-12-27 | Phase 10 Complete (Final Report, README & Submission ZIP)** — Wrote complete 12-section `report/project_report.md` (Deliverable #9; **18/18** image links verified, real Gurmukhi error examples with English glosses, exact measured tables), finalized `README.md`, and built `scripts/package_submission.py`. Created & CRC-audited `UCS551_Punjabi_News_Classification_Submission.zip` (`86` files, `20.26 MB`, `21/21` required deliverable checks PASSED). **Project 100% complete** — user only needs to fill group/author metadata line in `report/project_report.md` (and optionally export PDF) before submitting.
+- **2026-12-27 | Final Forensic Audit & Precision Fixes** — Ran end-to-end audit across all 22 `.py` files (`py_compile` + AST zero banned DL imports), raw SHA-256 (`2b5b1839...`), splits (`0` overlap), `src.grad_check` (`9/9` pass `≤ 1.16e-8`), all 3 notebooks (`0` errors/stderr/NaN/missing IDs), all CSVs, saved model test errors (SVM `44`, Best DNN `57`), links, and ZIP CRC/byte-match. Fixed 6 minor precision/text mismatches in `report/project_report.md` (cleaned word len `10.45`/median `11` → `10.16`/median `10`, other-class medians `11–12` → `10–12`, Gurmukhi-only F1 drop `~2.0–3.1` → `~1.6–3.1`, RF train time `1.314s` → `1.313s` matching `final_comparison_full.csv` & `README.md`, `abp` vs `tv9` gap `~1–2` → `~1.0–2.2` pts, missing trailing token `ਖਾਸੀਅਤ` in `pn_01283`), fixed `~2.0–3.1` → `~1.6–3.1` in `notebooks/01_preprocessing_eda_features.ipynb`, updated stale Phase 0/1 wording in `PROJECT_PLAN.md` and `data/raw/annotation_guide.md`, and rebuilt `UCS551_Punjabi_News_Classification_Submission.zip`. *(Note: historical log entries above originally cited `11–12` word medians and `~2.0–3.1` pt Gurmukhi-only drops; exact verified figures are `10–12` words and `1.62–3.08` pts.)*

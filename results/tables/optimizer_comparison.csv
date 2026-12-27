@@ -1,0 +1,7 @@
+﻿optimizer_key,optimizer,learning_rate,batch_size,extra_params,epochs,total_updates,train_time_s,final_train_loss,final_val_loss,best_val_loss,best_val_epoch,epoch_to_val_loss_0_60,final_val_acc,best_val_acc,final_val_macro_f1,best_val_macro_f1,val_loss_diff_std,max_val_loss_spike
+batch_gd,Batch GD,0.1,2279,{},60,60,1.335,1.724,1.7231,1.7231,60,Not reached,0.4213,0.4213,0.3591,0.3591,0.0002,-0.001
+sgd,SGD (B=1),0.002,1,{},60,136740,22.738,0.0906,0.4812,0.3875,29,9,0.8487,0.8732,0.8436,0.8655,0.0555,0.0374
+mini_batch_gd,Mini-Batch GD,0.05,32,{},60,4320,1.567,0.1137,0.4489,0.3907,34,12,0.8487,0.8712,0.8431,0.8637,0.0574,0.1026
+momentum,Momentum,0.05,32,"{""beta"": 0.9}",60,4320,1.66,0.1124,0.4466,0.386,29,12,0.8446,0.865,0.8371,0.8566,0.0478,0.0211
+rmsprop,RMSProp,0.001,32,"{""rho"": 0.9, ""eps"": 1e-08}",60,4320,1.922,0.0,1.5526,0.3885,6,3,0.8528,0.8712,0.8455,0.8641,0.0949,0.0842
+adam,Adam,0.001,32,"{""beta1"": 0.9, ""beta2"": 0.999, ""eps"": 1e-08}",60,4320,2.557,0.0065,0.8943,0.412,6,3,0.8446,0.8589,0.8394,0.8506,0.1075,0.0319

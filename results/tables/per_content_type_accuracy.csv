@@ -1,0 +1,5 @@
+﻿content_type,n_test,model,accuracy,macro_f1
+article,402,SVM,0.9129,0.804
+article,402,DNN – Best configuration,0.8856,0.7934
+video,87,SVM,0.8966,0.1891
+video,87,DNN – Best configuration,0.8736,0.1554

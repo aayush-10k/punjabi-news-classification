@@ -1,7 +1,7 @@
 # Annotation Guide — Punjabi News Headline Classification (UCS551)
 
 ## 1. Labeling Strategy
-- **Primary label source:** Editorial section URLs from independent Punjabi news portals (e.g., Punjabi Tribune, Rozana Spokesman, Jagbani), mapped to the **exact 6 classes** specified in `Lab Assignment-Mini Project-UCS551.pdf` (p. 5).
+- **Primary label source:** Editorial section URLs from independent Punjabi news portals (ABP Punjabi, TV9 Punjabi, Punjabi Tribune, Punjabi Jagran, Jagbani, and PTC News), mapped to the **exact 6 classes** specified in `Lab Assignment-Mini Project-UCS551.pdf` (p. 5).
 - **Anti-source-bias safeguard:** Each class should be collected from **at least two portals** with a balanced `source × class` mix recorded in `data/raw/source_metadata.json`.
 
 ## 2. Class Definitions
@@ -32,7 +32,7 @@
    - **Key preprocessing actions identified for Phase 2:**
      1. Strip trailing `| ABP Sanjha` and `| ...` pipe-delimited channel/keyword tags (`349` rows contain `|`, `166` contain `| ABP`).
      2. Strip publisher mentions (`TV9`, `TV9 ਭਾਰਤਵਰਸ਼`, `ABP Sanjha`, `ਪੰਜਾਬੀ ਟ੍ਰਿਬਿਊਨ`, `ਜਗਬਾਣੀ`, `PTC News`) and `jagbani` social-share suffixes (`Facebook Tumblr Linkedin Twitter`, `6` rows).
-     3. Deduplicate the `1` punctuation-stripped duplicate headline in Phase 2.
+     3. Deduplicate the `1` punctuation-stripped duplicate headline in Phase 2 (`3` normalized duplicates removed after tag/stopword cleaning).
      4. Cleanly document and test the **`content_type` / source confound**: `Politics` is `98.3%` `abp_punjabi` (`590/600`) and `96.5%` `video` (`579/600`) vs. `0.0%` `video` in the other 5 classes — evaluate accuracy per source AND per `content_type` in Phase 9, and compare stripping vs. keeping pipe-delimited tags!
    - **Note on raw CSV:** `data/raw/punjabi_news_raw.csv` is kept strictly unmodified per assignment requirements; all text cleaning happens in Phase 2 (`data/processed/`).
 

@@ -1,0 +1,13 @@
+﻿source,n_test,model,accuracy,macro_f1
+abp_punjabi,294,SVM,0.9218,0.9236
+abp_punjabi,294,DNN – Best configuration,0.898,0.9012
+jagbani,6,SVM,0.8333,0.619
+jagbani,6,DNN – Best configuration,0.8333,0.619
+ptc_news,2,SVM,1.0,1.0
+ptc_news,2,DNN – Best configuration,1.0,1.0
+punjabi_jagran,7,SVM,0.8571,0.619
+punjabi_jagran,7,DNN – Best configuration,0.7143,0.65
+punjabi_tribune,11,SVM,0.8182,0.6389
+punjabi_tribune,11,DNN – Best configuration,0.5455,0.3313
+tv9_punjabi,169,SVM,0.8994,0.7535
+tv9_punjabi,169,DNN – Best configuration,0.8876,0.7472

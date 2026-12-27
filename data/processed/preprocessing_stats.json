@@ -1,0 +1,81 @@
+{
+  "seed": 42,
+  "font_used": "Nirmala UI",
+  "raw_rows": 3260,
+  "raw_null_headlines": 0,
+  "raw_null_labels": 0,
+  "raw_exact_dupes": 0,
+  "raw_class_counts": {
+    "Politics": 600,
+    "Sports": 583,
+    "Agriculture": 344,
+    "Entertainment": 533,
+    "Business": 600,
+    "Education": 600
+  },
+  "stopwords_count": 255,
+  "after_null_rows": 3260,
+  "dropped_short_rows": 0,
+  "dropped_conflicting_label_rows": 0,
+  "dropped_normalized_dupes": 3,
+  "cleaned_rows": 3257,
+  "cleaned_class_counts": {
+    "Politics": 597,
+    "Sports": 583,
+    "Agriculture": 344,
+    "Entertainment": 533,
+    "Business": 600,
+    "Education": 600
+  },
+  "imbalance_ratio": 1.744,
+  "imbalance_strategy": "Mild imbalance (ratio < 2.0). Keep natural stratified distribution in train/val/test; report Macro F1 alongside Accuracy and compare class-weighted vs unweighted loss where relevant.",
+  "split_sizes": {
+    "train": 2279,
+    "val": 489,
+    "test": 489
+  },
+  "split_overlap_check": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "publisher_remnants_after_cleaning": {
+    "abp_or_sanjha": 0,
+    "tv9": 0,
+    "facebook_or_tumblr": 0
+  },
+  "text_stats": {
+    "raw_word_len_mean": 17.2,
+    "raw_word_len_median": 17.0,
+    "raw_word_len_max": 46,
+    "raw_char_len_mean": 90.98,
+    "clean_word_len_mean": 10.16,
+    "clean_word_len_median": 10.0,
+    "total_tokens_cleaned": 33089,
+    "vocab_size_cleaned": 7490,
+    "type_token_ratio": 0.2264,
+    "vocab_size_gurmukhi_only": 6219,
+    "english_token_share_pct": 12.58
+  },
+  "content_type_by_class": {
+    "Politics": {
+      "video": 576,
+      "article": 21
+    },
+    "Sports": {
+      "article": 583
+    },
+    "Agriculture": {
+      "article": 344
+    },
+    "Entertainment": {
+      "article": 533
+    },
+    "Business": {
+      "article": 600
+    },
+    "Education": {
+      "article": 600
+    }
+  }
+}

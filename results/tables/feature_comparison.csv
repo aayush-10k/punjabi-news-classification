@@ -1,0 +1,53 @@
+﻿representation,reduction,n_features,non_negative,model,val_accuracy,val_macro_f1,fit_time_ms
+BoW (1-2g),No reduction,4481,True,LogisticRegression,0.8466,0.8405,118.88
+BoW (1-2g),No reduction,4481,True,LinearSVC,0.8344,0.8236,11.3
+BoW (1-2g),No reduction,4481,True,MultinomialNB,0.8732,0.8693,1.21
+Word TF-IDF (1-2g),No reduction,4481,True,LogisticRegression,0.865,0.855,104.14
+Word TF-IDF (1-2g),No reduction,4481,True,LinearSVC,0.8712,0.8637,9.93
+Word TF-IDF (1-2g),No reduction,4481,True,MultinomialNB,0.865,0.8547,1.16
+Char TF-IDF (3-5g),No reduction,17455,True,LogisticRegression,0.8753,0.8671,711.18
+Char TF-IDF (3-5g),No reduction,17455,True,LinearSVC,0.8834,0.8768,46.38
+Char TF-IDF (3-5g),No reduction,17455,True,MultinomialNB,0.865,0.8559,2.83
+Word+Char TF-IDF,No reduction,21936,True,LogisticRegression,0.8773,0.8705,582.46
+Word+Char TF-IDF,No reduction,21936,True,LinearSVC,0.8793,0.8734,51.16
+Word+Char TF-IDF,No reduction,21936,True,MultinomialNB,0.8753,0.8695,3.92
+Word TF-IDF (Gur-only),No reduction,3843,True,LogisticRegression,0.8487,0.8388,113.2
+Word TF-IDF (Gur-only),No reduction,3843,True,LinearSVC,0.8507,0.8432,9.66
+Word TF-IDF (Gur-only),No reduction,3843,True,MultinomialNB,0.8344,0.8239,1.12
+Word TF-IDF (1-2g),Chi2 (k=500),500,True,LogisticRegression,0.8609,0.8582,25.73
+Word TF-IDF (1-2g),Chi2 (k=500),500,True,LinearSVC,0.8691,0.8676,9.5
+Word TF-IDF (1-2g),Chi2 (k=500),500,True,MultinomialNB,0.8057,0.799,0.87
+Word TF-IDF (1-2g),Chi2 (k=1000),1000,True,LogisticRegression,0.8569,0.847,27.15
+Word TF-IDF (1-2g),Chi2 (k=1000),1000,True,LinearSVC,0.8712,0.8659,10.4
+Word TF-IDF (1-2g),Chi2 (k=1000),1000,True,MultinomialNB,0.8364,0.8277,0.92
+Word TF-IDF (1-2g),Chi2 (k=1500),1500,True,LogisticRegression,0.8507,0.8392,43.08
+Word TF-IDF (1-2g),Chi2 (k=1500),1500,True,LinearSVC,0.8609,0.8543,11.78
+Word TF-IDF (1-2g),Chi2 (k=1500),1500,True,MultinomialNB,0.8528,0.8444,0.91
+Word TF-IDF (1-2g),Chi2 (k=2000),2000,True,LogisticRegression,0.8548,0.8463,67.27
+Word TF-IDF (1-2g),Chi2 (k=2000),2000,True,LinearSVC,0.865,0.8584,12.65
+Word TF-IDF (1-2g),Chi2 (k=2000),2000,True,MultinomialNB,0.865,0.8557,0.97
+Word TF-IDF (1-2g),MutualInfo (k=500),500,True,LogisticRegression,0.8405,0.8348,25.0
+Word TF-IDF (1-2g),MutualInfo (k=500),500,True,LinearSVC,0.8425,0.8374,9.86
+Word TF-IDF (1-2g),MutualInfo (k=500),500,True,MultinomialNB,0.7935,0.7828,0.9
+Word TF-IDF (1-2g),MutualInfo (k=1000),1000,True,LogisticRegression,0.8487,0.8425,37.38
+Word TF-IDF (1-2g),MutualInfo (k=1000),1000,True,LinearSVC,0.8589,0.8543,11.08
+Word TF-IDF (1-2g),MutualInfo (k=1000),1000,True,MultinomialNB,0.8323,0.823,0.92
+Word TF-IDF (1-2g),MutualInfo (k=1500),1500,True,LogisticRegression,0.8507,0.8418,51.5
+Word TF-IDF (1-2g),MutualInfo (k=1500),1500,True,LinearSVC,0.8569,0.8522,12.19
+Word TF-IDF (1-2g),MutualInfo (k=1500),1500,True,MultinomialNB,0.8405,0.834,0.95
+Word+Char TF-IDF,Chi2 (k=1500),1500,True,LogisticRegression,0.8528,0.8475,39.91
+Word+Char TF-IDF,Chi2 (k=1500),1500,True,LinearSVC,0.8507,0.8471,18.79
+Word+Char TF-IDF,Chi2 (k=1500),1500,True,MultinomialNB,0.818,0.8117,1.2
+BoW (1-2g),Chi2 (k=1500),1500,True,LogisticRegression,0.8384,0.8333,33.76
+BoW (1-2g),Chi2 (k=1500),1500,True,LinearSVC,0.8344,0.8306,12.68
+BoW (1-2g),Chi2 (k=1500),1500,True,MultinomialNB,0.8466,0.8415,0.96
+Word TF-IDF (1-2g),TruncatedSVD (d=50),50,False,LogisticRegression,0.8119,0.8017,15.11
+Word TF-IDF (1-2g),TruncatedSVD (d=50),50,False,LinearSVC,0.8057,0.7974,30.51
+Word TF-IDF (1-2g),TruncatedSVD (d=100),100,False,LogisticRegression,0.8344,0.8258,24.08
+Word TF-IDF (1-2g),TruncatedSVD (d=100),100,False,LinearSVC,0.8446,0.8405,60.0
+Word TF-IDF (1-2g),TruncatedSVD (d=200),200,False,LogisticRegression,0.8487,0.841,46.23
+Word TF-IDF (1-2g),TruncatedSVD (d=200),200,False,LinearSVC,0.8589,0.8536,131.53
+Word TF-IDF (1-2g),TruncatedSVD (d=300),300,False,LogisticRegression,0.8569,0.8518,57.55
+Word TF-IDF (1-2g),TruncatedSVD (d=300),300,False,LinearSVC,0.865,0.861,259.95
+Word+Char TF-IDF,TruncatedSVD (d=200),200,False,LogisticRegression,0.863,0.8548,47.67
+Word+Char TF-IDF,TruncatedSVD (d=200),200,False,LinearSVC,0.865,0.8578,122.04

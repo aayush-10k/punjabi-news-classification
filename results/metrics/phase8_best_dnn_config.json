@@ -1,0 +1,22 @@
+{
+  "experiment": "SVD-200 [32x4] Tanh L2+DO+ES",
+  "feature_space": "svd",
+  "hidden_dims": "[32, 32, 32, 32]",
+  "activation": "tanh",
+  "l1_lambda": 0.0,
+  "l2_lambda": 0.5,
+  "dropout_rate": 0.2,
+  "early_stopping": true,
+  "epochs_run": 17,
+  "best_epoch": 9,
+  "train_time_s": 0.69,
+  "final_train_data_loss": 0.1815,
+  "final_val_loss": 0.4088,
+  "gen_gap_loss": 0.2273,
+  "final_train_acc": 0.9386,
+  "final_val_acc": 0.8609,
+  "final_val_macro_f1": 0.8576,
+  "best_val_loss_curve": 0.4088,
+  "best_val_f1_curve": 0.8604,
+  "weight_sparsity_pct": 0.67
+}
