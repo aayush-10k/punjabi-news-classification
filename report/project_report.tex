@@ -18,6 +18,7 @@
 \usepackage{subcaption}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\usepackage{xurl}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -37,13 +38,14 @@
         \newfontfamily\gurmukhifont{FreeSans}
     }
 }
-\newcommand{\gur}[1]{{\gurmukhifont #1}}
+\DeclareRobustCommand{\gur}[1]{{\gurmukhifont #1}}
 
 \graphicspath{{../results/plots/}}
 
 \captionsetup{font=small,labelfont=bf}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
 \setlist[itemize]{nosep,leftmargin=1.4em}
 \setlist[enumerate]{nosep,leftmargin=1.6em}
 
@@ -53,8 +55,9 @@ Traditional Machine Learning vs.\ Deep Neural Network from Scratch}}
     \textbf{Course:} UCS551 --- Conversational AI: Accelerated Data Science \\
     \textbf{Assignment:} Lab Assignment / Mini Project (ML and Scratch DNN Pipeline) \\
     \textbf{Selected Project:} Idea \#1 --- \textit{Punjabi News Classification (Short Headlines)} \\
-    \textbf{Target Classes (6, PDF p.\ 5):} Politics, Sports, Agriculture, Entertainment, Business, Education \\[6pt]
-    \textit{\textlangle Add Group Member Names, Roll Numbers, Instructor, Submission Date\textrangle}
+    \textbf{Target Classes (6, PDF p.\ 5):} \\
+    Politics, Sports, Agriculture, Entertainment, Business, Education \\[6pt]
+    \textit{$\langle$Add Group Member Names, Roll Numbers, Instructor, Submission Date$\rangle$}
 }
 \date{}
 
@@ -65,7 +68,7 @@ Traditional Machine Learning vs.\ Deep Neural Network from Scratch}}
 \vspace{1em}
 
 \begin{abstract}
-We present a complete, reproducible, leak-free classification pipeline for \textbf{Punjabi (Gurmukhi) news headlines} across the six categories defined in the UCS551 assignment specification. Rather than relying on a pre-labeled external corpus, we built a polite, \texttt{robots.txt}-compliant multi-portal scraper collecting \textbf{3,260 raw headlines} (\textbf{3,257} after cleaning) from \textbf{six independent regional news portals} (\texttt{abp\_punjabi}, \texttt{tv9\_punjabi}, \texttt{punjabi\_tribune}, \texttt{punjabi\_jagran}, \texttt{jagbani}, and \texttt{ptc\_news}). After Gurmukhi Unicode normalization, stopword curation, anti-source-bias metadata stripping, and a stratified \texttt{70/15/15} split, we systematically compared \textbf{Bag of Words}, \textbf{Word TF-IDF}, \textbf{Character n-gram TF-IDF}, \textbf{Combined Word+Char TF-IDF}, a \textbf{Gurmukhi-only ablation}, \textbf{Chi-square}, \textbf{Mutual Information}, and \textbf{Truncated SVD}. We then tuned \textbf{six traditional ML models} via 5-fold stratified cross-validation and built a \textbf{configurable Deep Neural Network (DNN) strictly from scratch in pure NumPy} (zero deep learning frameworks or autograd), verified by \textbf{9/9 finite-difference gradient checks} ($\max\text{rel\_err} \le 1.16\times 10^{-8}$). On the untouched independent test set ($N = 489$), \textbf{calibrated Linear SVM (\texttt{word\_char\_tfidf})} led overall (\textbf{0.9100 Accuracy, 0.9063 Macro F1, 0.9875 OvR ROC-AUC}), while our best regularized \textbf{scratch NumPy DNN} (\texttt{SVD-200}, \texttt{[32, 32, 32, 32]}, \texttt{Tanh}, L2 + Inverted Dropout + Early Stopping) achieved \textbf{0.8834 Accuracy, 0.8815 Macro F1, and 0.9828 OvR ROC-AUC} in just \textbf{0.69s training} and \textbf{0.81 ms inference} --- outperforming Naive Bayes, KNN, Random Forest, and Decision Tree.
+We present a complete, reproducible, leak-free classification pipeline for \textbf{Punjabi (Gurmukhi) news headlines} across the six categories defined in the UCS551 assignment specification. Rather than relying on a pre-labeled external corpus, we built a polite, \texttt{robots.txt}-compliant multi-portal scraper collecting \textbf{3,260 raw headlines} (\textbf{3,257} after cleaning) from \textbf{six independent regional news portals} (\texttt{abp\_punjabi}, \texttt{tv9\_punjabi}, \texttt{punjabi\_tribune}, \texttt{punjabi\_jagran}, \texttt{jagbani}, and \texttt{ptc\_news}). After Gurmukhi Unicode normalization, stopword curation, anti-source-bias metadata stripping, and a stratified \texttt{70/15/15} split, we systematically compared \textbf{Bag of Words}, \textbf{Word TF-IDF}, \textbf{Character n-gram TF-IDF}, \textbf{Combined Word+Char TF-IDF}, a \textbf{Gurmukhi-only ablation}, \textbf{Chi-square}, \textbf{Mutual Information}, and \textbf{Truncated SVD}. We then tuned \textbf{six traditional ML models} via 5-fold stratified cross-validation and built a \textbf{configurable Deep Neural Network (DNN) strictly from scratch in pure NumPy} (zero deep learning frameworks or autograd), verified by \textbf{9/9 finite-difference gradient checks} ($\text{max\_rel\_err} \le 1.16\times 10^{-8}$). On the untouched independent test set ($N = 489$), \textbf{calibrated Linear SVM (\texttt{word\_char\_tfidf})} led overall (\textbf{0.9100 Accuracy, 0.9063 Macro F1, 0.9875 OvR ROC-AUC}), while our best regularized \textbf{scratch NumPy DNN} (\texttt{SVD-200}, \texttt{[32, 32, 32, 32]}, \texttt{Tanh}, L2 + Inverted Dropout + Early Stopping) achieved \textbf{0.8834 Accuracy, 0.8815 Macro F1, and 0.9828 OvR ROC-AUC} in just \textbf{0.69s training} and \textbf{0.81 ms inference} --- outperforming Naive Bayes, KNN, Random Forest, and Decision Tree.
 \end{abstract}
 
 \tableofcontents
@@ -129,11 +132,11 @@ While 5 of 6 classes are balanced across 2--5 portals (46.5\%--59.6\% top-portal
 % ============================================================
 \section{Exploratory Data Analysis \& Preprocessing (Task 2)}
 
-Implemented in \texttt{src/preprocessing.py} and executed via \texttt{scripts/preprocess\_eda.py} and \texttt{notebooks/01\_preprocessing\_eda\_features.ipynb}:
+Implemented in \path{src/preprocessing.py} and executed via \path{scripts/preprocess_eda.py} and \path{notebooks/01_preprocessing_eda_features.ipynb}:
 \begin{itemize}
     \item \textbf{Unicode NFC normalization} to unify Gurmukhi nukta/composed forms.
-    \item \textbf{Zero-width \& noise cleanup:} ZWSP (\texttt{\textbackslash u200b}) $\rightarrow$ space; ZWJ/ZWNJ/BOM/HTML/URLs/emails stripped.
-    \item \textbf{Anti-source-bias stripping:} removed \texttt{jagbani} social-share suffixes (\texttt{Facebook Tumblr Linkedin Twitter}), pipe-delimited video metadata (\texttt{| Abp Sanjha}, English tag segments whenever Gurmukhi text exists), explicit publisher mentions (\texttt{ABP}, \texttt{Sanjha}, \texttt{TV9}, \gur{ਭਾਰਤਵਰਸ਼}, \texttt{Punjabi Tribune}, \texttt{Jagbani}, \texttt{PTC News}, \texttt{Punjabi Jagran}), and generic label prefixes (\texttt{Sports News:}, \texttt{Farming News:}).
+    \item \textbf{Zero-width \& noise cleanup:} ZWSP (\texttt{\textbackslash u200b}) $\rightarrow$ space; ZWJ, ZWNJ, BOM, HTML, URLs, and emails stripped.
+    \item \textbf{Anti-source-bias stripping:} removed \texttt{jagbani} social-share suffixes (Facebook, Tumblr, Linkedin, Twitter), pipe-delimited video metadata (\texttt{| Abp Sanjha} and English tag segments whenever Gurmukhi text exists), explicit publisher mentions (ABP, Sanjha, TV9, \gur{ਭਾਰਤਵਰਸ਼}, Punjabi Tribune, Jagbani, PTC News, Punjabi Jagran), and generic label prefixes (Sports News:, Farming News:).
     \item \textbf{Punctuation \& digit removal:} stripped Gurmukhi danda (\gur{।}, \gur{॥}), punctuation, curly quotes, standalone digits (0--9, \gur{੦}--\gur{੯}).
     \item \textbf{Stopword removal:} deduplicated curated list of \textbf{255 unique stopwords} (206 Gurmukhi function words + stray ordinal suffixes \gur{ਵੀਂ}, \gur{ਵਾਂ}, \gur{ਵੇਂ} left after digit removal + 49 common English function words).
 \end{itemize}
@@ -168,12 +171,13 @@ Implemented in \texttt{src/preprocessing.py} and executed via \texttt{scripts/pr
 % ============================================================
 \section{Feature Extraction \& Dimensionality Reduction (Task 3)}
 
-A critical Gurmukhi engineering detail: scikit-learn's default \texttt{token\_pattern=r'(?u)\textbackslash b\textbackslash w\textbackslash w+\textbackslash b'} breaks Gurmukhi words at combining vowel signs (matras/bindi/nukta). Because \texttt{src/preprocessing.py} pre-tokenizes text, we used \texttt{token\_pattern=r"[\^{}\textbackslash s]+"} across all word vectorizers (verified keeping whole words like `\gur{ਜਨਵਰੀ}' and `\gur{ਪੰਜਾਬ}'). All vectorizers, selectors, and \texttt{TruncatedSVD} were fit \textbf{strictly on \texttt{train.csv}}.
+A critical Gurmukhi engineering detail: scikit-learn's default \texttt{token\_pattern} (\texttt{r'(?u)\textbackslash b\textbackslash w\textbackslash w+\textbackslash b'}) breaks Gurmukhi words at combining vowel signs (matras/bindi/nukta). Because \path{src/preprocessing.py} pre-tokenizes text, we used \texttt{token\_pattern=r"[\^{}\textbackslash s]+"} across all word vectorizers (verified keeping whole words like `\gur{ਜਨਵਰੀ}' and `\gur{ਪੰਜਾਬ}'). All vectorizers, selectors, and \texttt{TruncatedSVD} were fit \textbf{strictly on \texttt{train.csv}}.
 
 \begin{table}[H]
 \centering
 \caption{Selected validation results across feature representations and dimensionality reduction methods.}
-\begin{tabular}{llrrlrr}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrlrr}
 \toprule
 \textbf{Representation} & \textbf{Reduction} & \textbf{Features} & \textbf{Model} & \textbf{Val Acc} & \textbf{Val Macro F1} \\
 \midrule
@@ -187,7 +191,7 @@ A critical Gurmukhi engineering detail: scikit-learn's default \texttt{token\_pa
 \textbf{Word TF-IDF (1--2g)} & TruncatedSVD ($d=300$) & 300 & LinearSVC  & 0.8650 & 0.8610 \\
 \textbf{Word TF-IDF (Gur-only)} & No reduction & 3,843 & LinearSVC         & 0.8507 & 0.8432 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \textbf{Key Observations:}
@@ -214,7 +218,7 @@ A critical Gurmukhi engineering detail: scikit-learn's default \texttt{token\_pa
 % ============================================================
 \section{Traditional Machine Learning Models \& CV Tuning (Task 4)}
 
-To satisfy both \textbf{PDF p.\ 2} (KNN, Decision Tree, Random Forest, Naive Bayes) and \textbf{PDF p.\ 5} (Logistic Regression, SVM), we implemented \textbf{all six models} inside leak-free scikit-learn \texttt{Pipeline}/\texttt{FeatureUnion} objects tuned via 5-fold \texttt{StratifiedKFold} \texttt{GridSearchCV} (\texttt{scoring="f1\_macro"}, strictly on \texttt{train.csv}; \texttt{test.csv} untouched).
+To satisfy both \textbf{PDF p.\ 2} (KNN, Decision Tree, Random Forest, Naive Bayes) and \textbf{PDF p.\ 5} (Logistic Regression, SVM), we implemented \textbf{all six models} inside leak-free scikit-learn \texttt{Pipeline} / \texttt{FeatureUnion} objects tuned via 5-fold \texttt{StratifiedKFold} \texttt{GridSearchCV} (\texttt{scoring="f1\_macro"}, strictly on \texttt{train.csv}; \texttt{test.csv} untouched).
 
 \begin{table}[H]
 \centering
@@ -255,7 +259,7 @@ Implemented \textbf{100\% in pure NumPy} (verified via AST scan: \textbf{zero} T
     \item \texttt{src/dnn.py} --- configurable \texttt{ScratchDNN} (\texttt{hidden\_dims} list supporting arbitrary depth without rewriting code), mini-batch shuffling, \texttt{predict\_proba}/\texttt{predict}, history logging, \texttt{.npz} checkpointing.
 \end{itemize}
 
-\subsection{Finite-Difference Gradient Check (\texttt{src/grad\_check.py}, \texttt{float64}, $\text{tol} = 10^{-6}$)}
+\subsection{Finite-Difference Gradient Check (\texttt{src/grad\_check.py}, \texttt{float64}, \texorpdfstring{$\text{tol} = 10^{-6}$}{tol = 1e-6})}
 All \textbf{9/9} analytical vs.\ central-difference checks passed by 2--3 orders of magnitude:
 \begin{itemize}
     \item \texttt{sigmoid}, \texttt{tanh}, \texttt{relu}, \texttt{leaky\_relu} + \texttt{softmax/CCE}: $1.16\times 10^{-8}$, $9.95\times 10^{-10}$, $5.05\times 10^{-10}$, $8.13\times 10^{-10}$
@@ -343,7 +347,7 @@ We ran a custom pure-NumPy \textbf{24-trial Random Search} spanning all \textbf{
 % ============================================================
 \section{Regularization \& Generalization Analysis (Task 8)}
 
-Evaluated on the higher-dimensional \textbf{1,500-dim Word TF-IDF} space (\texttt{scripts/regularize\_dnn.py}, $N_{\text{train}} = 2,279$ scaling):
+Evaluated on the higher-dimensional \textbf{1,500-dim Word TF-IDF} space (\path{scripts/regularize_dnn.py}, $N_{\text{train}} = 2,279$ scaling):
 
 \begin{table}[H]
 \centering
@@ -384,7 +388,7 @@ Combined (L2+DO+ES)            & 13 (5)  & 0.0860 & 0.4308 & +0.3448 & 0.8430 & 
 % ============================================================
 \section{Final Evaluation, Anti-Source-Bias Audit \& Error Analysis (Task 9)}
 
-\subsection{Independent Test Set Comparison ($N = 489$, untouched until final evaluation)}
+\subsection{Independent Test Set Comparison (\texorpdfstring{$N = 489$}{N = 489}, untouched until final evaluation)}
 
 \begin{table}[H]
 \centering
@@ -463,7 +467,7 @@ DNN -- Batch GD                           & 0.4151 & 0.3889 & 0.3836 & 0.3541 & 
 The two largest portals (\texttt{abp\_punjabi} and \texttt{tv9\_punjabi}) perform within \textbf{$\sim$1.0--2.2 points} of each other for both models, showing strong topic generalization rather than publisher-style memorization. On the smaller \texttt{punjabi\_tribune} subset ($n=11$), sparse \texttt{word\_char\_tfidf} SVM generalized better than compressed \texttt{SVD-200} DNN.
 
 \subsection{Qualitative Error Analysis}
-Across 489 test headlines: SVM made \textbf{44 errors} (91.0\% acc), Best DNN made \textbf{57 errors} (88.3\% acc) --- \textbf{31 both wrong}, \textbf{26 SVM-only right}, and \textbf{13 DNN-only right}. Top SVM confusion pairs: \texttt{Entertainment $\rightarrow$ Politics (7)}, \texttt{Agriculture $\rightarrow$ Politics (5)}, \texttt{Agriculture $\rightarrow$ Business (5)}.
+Across 489 test headlines: SVM made \textbf{44 errors} (91.0\% acc), Best DNN made \textbf{57 errors} (88.3\% acc) --- \textbf{31 both wrong}, \textbf{26 SVM-only right}, and \textbf{13 DNN-only right}. Top SVM confusion pairs: Entertainment $\rightarrow$ Politics (7), Agriculture $\rightarrow$ Politics (5), and Agriculture $\rightarrow$ Business (5).
 
 \begin{table}[H]
 \centering
@@ -508,6 +512,7 @@ On short, real-world Punjabi news headlines, \textbf{character-aware linear mode
 % ============================================================
 \section{References}
 \begin{enumerate}
+    \raggedright
     \item UCS551 Assignment Specification: \textit{Lab Assignment-Mini Project-UCS551.pdf}.
     \item Scraped public news portals (\texttt{robots.txt} respected): ABP Punjabi (\url{https://punjabi.abplive.com}), TV9 Punjabi (\url{https://www.tv9punjabi.com}), Punjabi Tribune (\url{https://www.punjabitribuneonline.com}), Punjabi Jagran (\url{https://www.punjabijagran.com}), Jagbani (\url{https://jagbani.punjabkesari.in}), PTC News (\url{https://www.ptcnews.tv}).
     \item Software: Python \texttt{3.9.13}, NumPy \texttt{2.0.2}, SciPy \texttt{1.13.1}, Pandas \texttt{2.3.3}, Scikit-learn \texttt{1.6.1}, Matplotlib \texttt{3.9.4}, Seaborn \texttt{0.13.2}, lxml \texttt{6.1.2}.
