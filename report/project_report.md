@@ -60,7 +60,7 @@ While 5 of 6 classes are balanced across 2–5 portals (`46.5%–59.6%` top-port
 
 ## 3. Exploratory Data Analysis & Preprocessing (Task 2)
 
-Implemented in `src/preprocessing.py` and executed via `scripts/run_phase2.py` + `notebooks/01_preprocessing_eda_features.ipynb`:
+Implemented in `src/preprocessing.py` and executed via `scripts/preprocess_eda.py` + `notebooks/01_preprocessing_eda_features.ipynb`:
 - **Unicode NFC normalization** to unify Gurmukhi nukta/composed forms.
 - **Zero-width & noise cleanup:** ZWSP (`\u200b`) → space; ZWJ/ZWNJ/BOM/HTML/URLs/emails stripped.
 - **Anti-source-bias stripping:** removed `jagbani` social-share suffixes (`Facebook Tumblr Linkedin Twitter`), pipe-delimited video metadata (`| Abp Sanjha`, English tag segments whenever Gurmukhi text exists), explicit publisher mentions (`ABP`, `Sanjha`, `TV9`, `ਭਾਰਤਵਰਸ਼`, `Punjabi Tribune`, `Jagbani`, `PTC News`, `Punjabi Jagran`), and generic label prefixes (`Sports News:`, `Farming News:`).
@@ -152,7 +152,7 @@ All **9/9** analytical vs. central-difference checks passed by 2–3 orders of m
 
 ## 7. Optimization Algorithm Comparison (Task 6)
 
-Controlled experiment (`scripts/run_phase6.py`): identical `200→128→64→6` ReLU/He architecture, **identical deep-copied initial weights**, identical splits (`Word+Char SVD-200`), and `60` epochs.
+Controlled experiment (`scripts/compare_optimizers.py`): identical `200→128→64→6` ReLU/He architecture, **identical deep-copied initial weights**, identical splits (`Word+Char SVD-200`), and `60` epochs.
 
 | Optimizer | LR | Batch | Updates | Time | Final Train Loss | Final Val Loss | Best Val Loss (@ep) | Best Val F1 | Stability (Δ std) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -172,7 +172,7 @@ Controlled experiment (`scripts/run_phase6.py`): identical `200→128→64→6` 
 
 ## 8. Hyperparameter Tuning & Controlled Sweeps (Task 7)
 
-Ran a custom pure-NumPy **24-trial Random Search** spanning all **9 PDF p. 4 hyperparameter dimensions** plus 5 controlled 1-factor sweeps (`scripts/run_phase7.py`, validation set only):
+Ran a custom pure-NumPy **24-trial Random Search** spanning all **9 PDF p. 4 hyperparameter dimensions** plus 5 controlled 1-factor sweeps (`scripts/tune_dnn.py`, validation set only):
 - **Best Random Search trial (`T08`):** `[32, 32, 32, 32]`, `tanh`, `he`, `momentum (lr=0.1, β=0.8)`, `B=32` → **`0.8712` Val Acc / `0.8626` Val Macro F1** (`best_va_L=0.4054 @ ep 6`).
 - **Activation sweep (`Adam lr=0.001`, matched init):** `Sigmoid (Xavier)` achieved lowest val loss (`0.3896`, `0.8576` F1) with the mildest late overfitting vs. `Tanh` (`0.4019`), `ReLU` (`0.4120`), and `Leaky ReLU` (`0.4121`).
 - **Learning rate sweep (`Adam`):** `lr=0.1` oscillated (`0.7883` F1); `lr=0.0001` converged smoothly to lowest val loss (`0.3958`).
@@ -189,7 +189,7 @@ Ran a custom pure-NumPy **24-trial Random Search** spanning all **9 PDF p. 4 hyp
 
 ## 9. Regularization & Generalization Analysis (Task 8)
 
-Evaluated on the higher-dimensional **`1,500`-dim Word TF-IDF** space (`scripts/run_phase8.py`, `N_train = 2,279` scaling):
+Evaluated on the higher-dimensional **`1,500`-dim Word TF-IDF** space (`scripts/regularize_dnn.py`, `N_train = 2,279` scaling):
 
 | Technique | Epochs (Best) | Train Loss | Val Loss | Gen Gap | Val Macro F1 | Sparsity | Time |
 |---|---:|---:|---:|---:|---:|---:|---:|

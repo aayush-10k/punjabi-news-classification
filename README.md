@@ -54,14 +54,14 @@ python scripts/collect_data.py --collect --target-per-class 600
 python scripts/audit_raw_data.py
 
 # 3. Run full pipeline end-to-end
-python scripts/run_phase2.py        # Cleaning, EDA, plots 01-03, stratified 70/15/15 splits
-python scripts/run_phase3.py        # BoW/TF-IDF, Chi2/MI/SVD, plots 04-05, dnn_features.npz
-python scripts/run_phase4.py        # 6 ML models + 5-fold Stratified CV tuning
-python -m src.grad_check            # 9/9 float64 finite-difference gradient checks
-python scripts/run_phase6.py        # Controlled 6-optimizer comparison, plots 06-07
-python scripts/run_phase7.py        # 24-trial Random Search + 5 sweeps, plots 08-11
-python scripts/run_phase8.py        # L1/L2/Dropout/EarlyStopping, plots 12-13, dnn_best.npz
-python scripts/run_phase9.py        # Final test-set eval (13 models), plots 14-17, error analysis
+python scripts/preprocess_eda.py      # Cleaning, EDA, plots 01-03, stratified 70/15/15 splits
+python scripts/extract_features.py    # BoW/TF-IDF, Chi2/MI/SVD, plots 04-05, dnn_features.npz
+python scripts/train_ml_models.py     # 6 ML models + 5-fold Stratified CV tuning
+python -m src.grad_check              # 9/9 float64 finite-difference gradient checks
+python scripts/compare_optimizers.py  # Controlled 6-optimizer comparison, plots 06-07
+python scripts/tune_dnn.py            # 24-trial Random Search + 5 sweeps, plots 08-11
+python scripts/regularize_dnn.py      # L1/L2/Dropout/EarlyStopping, plots 12-13, dnn_best.npz
+python scripts/evaluate_models.py     # Final test-set eval (13 models), plots 14-17, error analysis
 
 # 4. Build single submission ZIP containing all 9 deliverables
 python scripts/package_submission.py

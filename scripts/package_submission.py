@@ -1,7 +1,7 @@
-"""Build a clean single ZIP submission containing all 9 UCS551 PDF deliverables.
+"""Build a clean single code-only ZIP submission (no dataset files).
 
-Excludes .git, __pycache__, .ipynb_checkpoints, temp files, and previous ZIPs.
-Verifies every required deliverable path is present inside the created archive.
+Excludes data/, results/, .git, __pycache__, .ipynb_checkpoints, temp files,
+and previous ZIPs per instructor requirement ("Don't add dataset; only code files").
 
 Usage:
   python scripts/package_submission.py
@@ -17,20 +17,17 @@ ZIP_NAME = "UCS551_Punjabi_News_Classification_Submission.zip"
 OUT_ZIP = PROJECT_ROOT / ZIP_NAME
 
 INCLUDE_FILES = [
-    "README.md",
     "requirements.txt",
-    "PROJECT_PLAN.md",
-    "report/project_report.md",
     "scripts/collect_data.py",
     "scripts/audit_raw_data.py",
     "scripts/check_environment.py",
-    "scripts/run_phase2.py",
-    "scripts/run_phase3.py",
-    "scripts/run_phase4.py",
-    "scripts/run_phase6.py",
-    "scripts/run_phase7.py",
-    "scripts/run_phase8.py",
-    "scripts/run_phase9.py",
+    "scripts/preprocess_eda.py",
+    "scripts/extract_features.py",
+    "scripts/train_ml_models.py",
+    "scripts/compare_optimizers.py",
+    "scripts/tune_dnn.py",
+    "scripts/regularize_dnn.py",
+    "scripts/evaluate_models.py",
     "scripts/package_submission.py",
     "notebooks/01_preprocessing_eda_features.ipynb",
     "notebooks/02_ml_models.ipynb",
@@ -38,40 +35,19 @@ INCLUDE_FILES = [
 ]
 
 INCLUDE_DIRS = [
-    "data/raw",
-    "data/processed",
     "src",
-    "results/tables",
-    "results/metrics",
-    "results/models",
-    "results/plots",
 ]
 
 EXCLUDE_PARTS = {"__pycache__", ".ipynb_checkpoints", ".git"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".tmp", ".zip"}
 
 REQUIRED_ARCHIVE_CHECKS = [
-    "data/raw/punjabi_news_raw.csv",
-    "data/raw/source_metadata.json",
-    "data/raw/annotation_guide.md",
-    "data/raw/spot_check_100.csv",
-    "data/processed/punjabi_news_cleaned.csv",
-    "data/processed/train.csv",
-    "data/processed/val.csv",
-    "data/processed/test.csv",
     "scripts/collect_data.py",
     "notebooks/01_preprocessing_eda_features.ipynb",
     "notebooks/02_ml_models.ipynb",
     "notebooks/03_dnn_scratch_experiments.ipynb",
     "src/optimizers.py",
     "src/dnn.py",
-    "results/tables/final_comparison_full.csv",
-    "results/tables/final_comparison_pdf_format.csv",
-    "results/plots/06_optimizer_comparison_mandatory.png",
-    "results/plots/08_activation_comparison.png",
-    "results/plots/12_overfitting_analysis.png",
-    "results/plots/14_ml_vs_dnn_performance.png",
-    "report/project_report.md",
 ]
 
 

@@ -1,0 +1,517 @@
+% !TEX program = xelatex
+% UCS551 Mini Project Report — Compile with XeLaTeX (required for Gurmukhi Unicode via fontspec).
+% On Windows: uses installed "Nirmala UI".
+% On Overleaf/Linux: falls back to "Noto Sans Gurmukhi" (Menu -> Compiler -> XeLaTeX).
+% For Overleaf, upload this file alongside the results/plots/ folder (or adjust \graphicspath).
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    citecolor=blue!60!black
+}
+
+% Gurmukhi font setup with Windows / Linux-Overleaf fallback
+\IfFontExistsTF{Nirmala UI}{
+    \newfontfamily\gurmukhifont[Script=Gurmukhi,Scale=0.95]{Nirmala UI}
+}{
+    \IfFontExistsTF{Noto Sans Gurmukhi}{
+        \newfontfamily\gurmukhifont[Script=Gurmukhi,Scale=0.95]{Noto Sans Gurmukhi}
+    }{
+        \newfontfamily\gurmukhifont{FreeSans}
+    }
+}
+\newcommand{\gur}[1]{{\gurmukhifont #1}}
+
+\graphicspath{{../results/plots/}}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{nosep,leftmargin=1.4em}
+\setlist[enumerate]{nosep,leftmargin=1.6em}
+
+\title{\textbf{End-to-End Punjabi News Headline Classification:\\
+Traditional Machine Learning vs.\ Deep Neural Network from Scratch}}
+\author{
+    \textbf{Course:} UCS551 --- Conversational AI: Accelerated Data Science \\
+    \textbf{Assignment:} Lab Assignment / Mini Project (ML and Scratch DNN Pipeline) \\
+    \textbf{Selected Project:} Idea \#1 --- \textit{Punjabi News Classification (Short Headlines)} \\
+    \textbf{Target Classes (6, PDF p.\ 5):} Politics, Sports, Agriculture, Entertainment, Business, Education \\[6pt]
+    \textit{\textlangle Add Group Member Names, Roll Numbers, Instructor, Submission Date\textrangle}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+\hrule
+\vspace{1em}
+
+\begin{abstract}
+We present a complete, reproducible, leak-free classification pipeline for \textbf{Punjabi (Gurmukhi) news headlines} across the six categories defined in the UCS551 assignment specification. Rather than relying on a pre-labeled external corpus, we built a polite, \texttt{robots.txt}-compliant multi-portal scraper collecting \textbf{3,260 raw headlines} (\textbf{3,257} after cleaning) from \textbf{six independent regional news portals} (\texttt{abp\_punjabi}, \texttt{tv9\_punjabi}, \texttt{punjabi\_tribune}, \texttt{punjabi\_jagran}, \texttt{jagbani}, and \texttt{ptc\_news}). After Gurmukhi Unicode normalization, stopword curation, anti-source-bias metadata stripping, and a stratified \texttt{70/15/15} split, we systematically compared \textbf{Bag of Words}, \textbf{Word TF-IDF}, \textbf{Character n-gram TF-IDF}, \textbf{Combined Word+Char TF-IDF}, a \textbf{Gurmukhi-only ablation}, \textbf{Chi-square}, \textbf{Mutual Information}, and \textbf{Truncated SVD}. We then tuned \textbf{six traditional ML models} via 5-fold stratified cross-validation and built a \textbf{configurable Deep Neural Network (DNN) strictly from scratch in pure NumPy} (zero deep learning frameworks or autograd), verified by \textbf{9/9 finite-difference gradient checks} ($\max\text{rel\_err} \le 1.16\times 10^{-8}$). On the untouched independent test set ($N = 489$), \textbf{calibrated Linear SVM (\texttt{word\_char\_tfidf})} led overall (\textbf{0.9100 Accuracy, 0.9063 Macro F1, 0.9875 OvR ROC-AUC}), while our best regularized \textbf{scratch NumPy DNN} (\texttt{SVD-200}, \texttt{[32, 32, 32, 32]}, \texttt{Tanh}, L2 + Inverted Dropout + Early Stopping) achieved \textbf{0.8834 Accuracy, 0.8815 Macro F1, and 0.9828 OvR ROC-AUC} in just \textbf{0.69s training} and \textbf{0.81 ms inference} --- outperforming Naive Bayes, KNN, Random Forest, and Decision Tree.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Problem Statement \& Objectives}
+Short news headlines in Indian regional languages present a practical, moderately difficult NLP problem directly relevant to Conversational AI (e.g., routing regional user queries, news digests, and content feeds). Unlike full news articles, cleaned Punjabi headlines average $\sim$10 words and contain rich cross-domain overlap (\gur{ਕਿਸਾਨਾਂ}/farmers in both \textit{Politics} and \textit{Agriculture}, \gur{ਸਰਕਾਰ}/government in \textit{Politics}, \textit{Agriculture}, and \textit{Education}, \gur{ਰੁਪਏ}/rupees in \textit{Business} and \textit{Agriculture}), plus $\sim$12.6\% English code-mixed tokens (\texttt{CBSE}, \texttt{NEET}, \texttt{IPL}, \texttt{RBI}, \texttt{GST}).
+
+Our objectives go beyond maximizing accuracy:
+\begin{enumerate}
+    \item Collect, document, and spot-check an original, ethically scraped multi-portal Gurmukhi headline dataset.
+    \item Quantify the impact of feature representations (BoW, word vs.\ char TF-IDF, code-mixed vs.\ Gurmukhi-only) and dimensionality reduction (Chi-square, Mutual Information, Truncated SVD).
+    \item Benchmark all \textbf{six traditional ML classifiers} (reconciling PDF p.\ 2 and p.\ 5) with leak-free cross-validation.
+    \item Implement and verify a configurable \textbf{pure-NumPy DNN} from scratch, comparing \textbf{six optimizers}, \textbf{nine hyperparameter dimensions}, and \textbf{four regularization techniques}.
+    \item Perform \textbf{fair test-set evaluation}, \textbf{anti-source-bias auditing}, and \textbf{qualitative error analysis} on real misclassified headlines.
+\end{enumerate}
+
+% ============================================================
+\section{Data Collection, Annotation \& Ethics (Task 1)}
+
+\subsection{Multi-Portal Ethical Scraping}
+Using \texttt{scripts/collect\_data.py}, we checked \texttt{robots.txt} prior to fetching every portal, applied a descriptive academic \texttt{User-Agent}, enforced polite 1--2s randomized delays, and collected \textbf{publicly accessible news headlines only} (zero PII, zero user comments). Portals returning \texttt{403} on \texttt{robots.txt} (\texttt{news18\_punjabi}) were skipped respectfully.
+
+\begin{table}[H]
+\centering
+\caption{Raw dataset distribution across six independent Punjabi news portals.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Source Portal} & \textbf{Politics} & \textbf{Sports} & \textbf{Agriculture} & \textbf{Entertainment} & \textbf{Business} & \textbf{Education} & \textbf{Total} \\
+\midrule
+\texttt{abp\_punjabi}     & 590 & 290 & 205 & 300 & 279 & 295 & \textbf{1,959} \\
+\texttt{tv9\_punjabi}     & --- & 236 & 104 & 233 & 270 & 295 & \textbf{1,138} \\
+\texttt{punjabi\_tribune} & --- &  30 &  25 & --- &  30 & --- & \textbf{85} \\
+\texttt{punjabi\_jagran}  & --- &  10 &  10 & --- &  10 &  10 & \textbf{40} \\
+\texttt{jagbani}          & --- &  17 & --- & --- &  11 & --- & \textbf{28} \\
+\texttt{ptc\_news}        &  10 & --- & --- & --- & --- & --- & \textbf{10} \\
+\midrule
+\textbf{Total Raw}        & \textbf{600} & \textbf{583} & \textbf{344} & \textbf{533} & \textbf{600} & \textbf{600} & \textbf{3,260} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textit{Integrity:} Raw CSV (\texttt{data/raw/punjabi\_news\_raw.csv}) is preserved unmodified with SHA-256 verification and full collection metadata in \texttt{data/raw/source\_metadata.json}.
+
+\subsection{Quality Fixes During Collection \& Manual Spot-Check}
+An initial audit caught and eliminated card badge concatenation on ABP Punjabi (\texttt{div.story-labels} glued onto headlines --- switched to \texttt{div.pagination-story-wrap}), sidebar/menu leaks on Jagbani (added strict URL whitelisting), photo/web-story/blog pages, and promo links (e.g., \textit{Join Telegram}).
+
+We performed a stratified \textbf{100-headline manual spot-check} (\texttt{data/raw/spot\_check\_100.csv}, \texttt{SEED=42}), documented in \texttt{data/raw/annotation\_guide.md}:
+\begin{itemize}
+    \item \textbf{Strict agreement (\texttt{yes}):} \textbf{93 / 100 (93\%)}
+    \item \textbf{Borderline cross-domain/editorial (\texttt{borderline}):} \textbf{5 / 100 (5\%)} (\texttt{pn\_00031}, \texttt{pn\_00143}, \texttt{pn\_00518}, \texttt{pn\_00695}, \texttt{pn\_00990})
+    \item \textbf{Broad agreement (\texttt{yes + borderline}):} \textbf{98 / 100 (98\%)}
+    \item \textbf{Clear mislabels / off-topic (\texttt{no}):} \textbf{2 / 100 (2\%)} (\texttt{pn\_00224} Chandigarh building collapse in Politics; \texttt{pn\_03235} PM personal secretary appointment in Education)
+\end{itemize}
+
+\subsection{Disclosed Source \& Format Confound}
+While 5 of 6 classes are balanced across 2--5 portals (46.5\%--59.6\% top-portal share) and \textbf{100\% \texttt{article}}, \textbf{Politics} is \textbf{98.3\% \texttt{abp\_punjabi}} and \textbf{96.5\% \texttt{video} titles} (579/600 raw). We mitigated this via aggressive video-tag/publisher stripping (Task 2) and explicit per-source and per-\texttt{content\_type} accuracy auditing (Task 9).
+
+% ============================================================
+\section{Exploratory Data Analysis \& Preprocessing (Task 2)}
+
+Implemented in \texttt{src/preprocessing.py} and executed via \texttt{scripts/preprocess\_eda.py} and \texttt{notebooks/01\_preprocessing\_eda\_features.ipynb}:
+\begin{itemize}
+    \item \textbf{Unicode NFC normalization} to unify Gurmukhi nukta/composed forms.
+    \item \textbf{Zero-width \& noise cleanup:} ZWSP (\texttt{\textbackslash u200b}) $\rightarrow$ space; ZWJ/ZWNJ/BOM/HTML/URLs/emails stripped.
+    \item \textbf{Anti-source-bias stripping:} removed \texttt{jagbani} social-share suffixes (\texttt{Facebook Tumblr Linkedin Twitter}), pipe-delimited video metadata (\texttt{| Abp Sanjha}, English tag segments whenever Gurmukhi text exists), explicit publisher mentions (\texttt{ABP}, \texttt{Sanjha}, \texttt{TV9}, \gur{ਭਾਰਤਵਰਸ਼}, \texttt{Punjabi Tribune}, \texttt{Jagbani}, \texttt{PTC News}, \texttt{Punjabi Jagran}), and generic label prefixes (\texttt{Sports News:}, \texttt{Farming News:}).
+    \item \textbf{Punctuation \& digit removal:} stripped Gurmukhi danda (\gur{।}, \gur{॥}), punctuation, curly quotes, standalone digits (0--9, \gur{੦}--\gur{੯}).
+    \item \textbf{Stopword removal:} deduplicated curated list of \textbf{255 unique stopwords} (206 Gurmukhi function words + stray ordinal suffixes \gur{ਵੀਂ}, \gur{ਵਾਂ}, \gur{ਵੇਂ} left after digit removal + 49 common English function words).
+\end{itemize}
+
+\textbf{Cleaning \& Split Summary:}
+\begin{itemize}
+    \item 3,260 raw $\rightarrow$ \textbf{3,257 cleaned} (0 nulls, 0 label conflicts, 3 normalized duplicates removed, \textbf{0 publisher remnants}).
+    \item Vocabulary: \textbf{7,490} unique tokens (cleaned code-mixed) / \textbf{6,219} Gurmukhi-only (12.58\% English share).
+    \item Mean length: 17.2 raw words $\rightarrow$ \textbf{10.16 cleaned words (median 10)}. \textbf{Notable EDA finding:} \texttt{Politics} cleaned median is \textbf{7 words} vs.\ \textbf{10--12 words} in the other five classes after stripping video metadata.
+    \item \textbf{Imbalance ratio:} 1.74 (\texttt{Agriculture}: 344 vs.\ \texttt{Business}/\texttt{Education}: 600). Handled via stratified splitting and reporting \textbf{Macro F1} alongside Accuracy.
+    \item \textbf{Stratified \texttt{70/15/15} split (\texttt{SEED=42}):} \texttt{train}: \textbf{2,279}, \texttt{val}: \textbf{489}, \texttt{test}: \textbf{489} (\textbf{0} text or ID overlap across splits).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{01_class_distribution.png}
+    \caption{Class distribution across raw, cleaned, and stratified train/validation/test splits.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{02_headline_length_distribution.png}
+    \caption{Headline word-length distribution before and after preprocessing.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{03_top_tokens_per_class.png}
+    \caption{Top Gurmukhi tokens per class (rendered with Windows \texttt{Nirmala UI}; Matplotlib lacks HarfBuzz reordering for pre-base \gur{ਿ} matras).}
+\end{figure}
+
+% ============================================================
+\section{Feature Extraction \& Dimensionality Reduction (Task 3)}
+
+A critical Gurmukhi engineering detail: scikit-learn's default \texttt{token\_pattern=r'(?u)\textbackslash b\textbackslash w\textbackslash w+\textbackslash b'} breaks Gurmukhi words at combining vowel signs (matras/bindi/nukta). Because \texttt{src/preprocessing.py} pre-tokenizes text, we used \texttt{token\_pattern=r"[\^{}\textbackslash s]+"} across all word vectorizers (verified keeping whole words like `\gur{ਜਨਵਰੀ}' and `\gur{ਪੰਜਾਬ}'). All vectorizers, selectors, and \texttt{TruncatedSVD} were fit \textbf{strictly on \texttt{train.csv}}.
+
+\begin{table}[H]
+\centering
+\caption{Selected validation results across feature representations and dimensionality reduction methods.}
+\begin{tabular}{llrrlrr}
+\toprule
+\textbf{Representation} & \textbf{Reduction} & \textbf{Features} & \textbf{Model} & \textbf{Val Acc} & \textbf{Val Macro F1} \\
+\midrule
+\textbf{Char TF-IDF (3--5g)} & No reduction & 17,455 & LinearSVC          & \textbf{0.8834} & \textbf{0.8768} \\
+\textbf{Word+Char TF-IDF}    & No reduction & 21,936 & LinearSVC          & 0.8793 & 0.8734 \\
+\textbf{Word+Char TF-IDF}    & No reduction & 21,936 & LogisticRegression & 0.8773 & 0.8705 \\
+\textbf{Word+Char TF-IDF}    & No reduction & 21,936 & MultinomialNB      & 0.8753 & 0.8695 \\
+\textbf{BoW (1--2g)}         & No reduction &  4,481 & MultinomialNB      & 0.8732 & 0.8693 \\
+\textbf{Word TF-IDF (1--2g)} & Chi2 ($k=500$) &  500 & LinearSVC          & 0.8691 & 0.8676 \\
+\textbf{Word TF-IDF (1--2g)} & No reduction &  4,481 & LinearSVC          & 0.8712 & 0.8637 \\
+\textbf{Word TF-IDF (1--2g)} & TruncatedSVD ($d=300$) & 300 & LinearSVC  & 0.8650 & 0.8610 \\
+\textbf{Word TF-IDF (Gur-only)} & No reduction & 3,843 & LinearSVC         & 0.8507 & 0.8432 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Observations:}
+\begin{itemize}
+    \item \textbf{Character n-grams beat word-level features}, confirming PDF p.\ 6's hypothesis for morphologically rich Gurmukhi text and loanwords.
+    \item \textbf{Code-mixed ablation:} Removing the 12.58\% English tokens (\texttt{Gur-only}) dropped Macro F1 by \textbf{$\sim$1.6--3.1 points} across all three baselines (\texttt{LinearSVC}: $0.8637 \rightarrow 0.8432$, \texttt{LogReg}: $0.8550 \rightarrow 0.8388$, \texttt{MultinomialNB}: $0.8547 \rightarrow 0.8239$).
+    \item \textbf{Feature selection (Chi2 vs.\ MutualInfo):} Chi2 ($k=500$) slightly beat full Word TF-IDF for \texttt{LinearSVC} (0.8676 vs.\ 0.8637) with \textbf{89\% fewer features}, whereas \texttt{MultinomialNB} degraded under aggressive pruning ($0.8547 \rightarrow 0.7990$).
+    \item \textbf{PCA vs.\ TruncatedSVD:} Dense PCA is omitted on raw sparse matrices because mean-centering destroys sparsity and inflates memory; \texttt{TruncatedSVD} ($d=50 \rightarrow 300$) explained 14.05\%$\rightarrow$44.19\% variance (Word+Char $d=200$: 37.27\%) and preserved 0.8610 Macro F1 with 93\% fewer features. \texttt{MultinomialNB} was run \textbf{only} on non-negative representations (never SVD).
+    \item Two matrices were cached in \texttt{data/features/dnn\_features.npz}: 1,500-dim Word TF-IDF (for observing overfitting \& regularization) and 200-dim Word+Char SVD (for fast CPU optimizer \& tuning sweeps).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{04_svd_explained_variance.png}
+    \caption{Cumulative explained variance for Truncated SVD on Word TF-IDF.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{05_feature_extraction_comparison.png}
+    \caption{Comparison of feature representations and dimensionality reduction methods on the validation split.}
+\end{figure}
+
+% ============================================================
+\section{Traditional Machine Learning Models \& CV Tuning (Task 4)}
+
+To satisfy both \textbf{PDF p.\ 2} (KNN, Decision Tree, Random Forest, Naive Bayes) and \textbf{PDF p.\ 5} (Logistic Regression, SVM), we implemented \textbf{all six models} inside leak-free scikit-learn \texttt{Pipeline}/\texttt{FeatureUnion} objects tuned via 5-fold \texttt{StratifiedKFold} \texttt{GridSearchCV} (\texttt{scoring="f1\_macro"}, strictly on \texttt{train.csv}; \texttt{test.csv} untouched).
+
+\begin{table}[H]
+\centering
+\caption{5-fold stratified CV and validation results for all six tuned traditional ML classifiers.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrr}
+\toprule
+\textbf{Model} & \textbf{Best Rep} & \textbf{Best Hyperparameters} & \textbf{CV Macro F1} & \textbf{Val Acc} & \textbf{Val Macro F1} & \textbf{Val AUC} & \textbf{Train (s)} \\
+\midrule
+\textbf{Logistic Regression} & \texttt{word\_char\_tfidf} & \texttt{C=2.0, class\_weight="balanced"} & \textbf{0.8953 $\pm$ 0.0074} & 0.8773 & 0.8726 & 0.9852 & 0.735 \\
+\textbf{SVM} (\textit{Calib.\ LinearSVC}) & \texttt{word\_char\_tfidf} & \texttt{C=1.0, class\_weight=None} & \textbf{0.8949 $\pm$ 0.0060} & 0.8753 & 0.8704 & 0.9851 & 0.370 \\
+\textbf{Naive Bayes} (\textit{MultinomialNB}) & \texttt{word\_char\_tfidf} & \texttt{alpha=0.25, fit\_prior=True} & 0.8797 $\pm$ 0.0075 & \textbf{0.8896} & \textbf{0.8853} & \textbf{0.9854} & 0.239 \\
+\textbf{K-Nearest Neighbors} & \texttt{word\_char\_tfidf} & \texttt{k=11, distance, cosine} & 0.8586 $\pm$ 0.0065 & 0.8528 & 0.8470 & 0.9738 & 0.232 \\
+\textbf{Random Forest} & \texttt{word\_char\_tfidf} & \texttt{n\_est=300, depth=None, min\_leaf=1} & 0.8265 $\pm$ 0.0090 & 0.8303 & 0.8287 & 0.9754 & 1.313 \\
+\textbf{Decision Tree} & \texttt{bow} & \texttt{gini, depth=None, min\_split=2} & 0.7586 $\pm$ 0.0188 & 0.7301 & 0.7294 & 0.8351 & 0.210 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textit{Note:} \texttt{word\_char\_tfidf} won 5 of 6 models (\texttt{bow} won Decision Tree). For KNN, sparse cosine (0.8586 CV F1) outperformed \texttt{SVD-200} (0.8453).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{ml_cv_vs_val_comparison.png}
+    \caption{5-fold CV Macro F1 vs.\ validation Macro F1 for all six traditional ML models.}
+\end{figure}
+
+% ============================================================
+\section{Scratch NumPy DNN Architecture \& Gradient Verification (Task 5)}
+
+Implemented \textbf{100\% in pure NumPy} (verified via AST scan: \textbf{zero} TensorFlow, Keras, PyTorch, JAX, or \texttt{MLPClassifier} imports):
+\begin{itemize}
+    \item \texttt{src/initializers.py} --- \texttt{random} ($\mathcal{N}(0, 0.01)$), \texttt{xavier} (Glorot normal), \texttt{he} (Kaiming normal), zero biases.
+    \item \texttt{src/activations.py} --- \texttt{sigmoid}, \texttt{tanh}, \texttt{relu}, \texttt{leaky\_relu} (+ derivatives), \texttt{sigmoid} \& numerically stable \texttt{softmax} outputs.
+    \item \texttt{src/losses.py} --- \texttt{binary\_cross\_entropy}, \texttt{categorical\_cross\_entropy} ($\epsilon = 10^{-12}$), combined output gradients averaged over mini-batch size $B$.
+    \item \textbf{\texttt{src/regularization.py}} --- L1, L2 (\textbf{scaled strictly by $N_{\text{train}}$, never $B$}, keeping regularization strength invariant across optimizers and batch sizes), inverted dropout (train-only mask $/(1-p)$), \texttt{EarlyStopping} (restores best deep-copied weights).
+    \item \textbf{\texttt{src/optimizers.py} (Deliverable \#7)} --- standalone \texttt{BatchGD}, \texttt{SGD}, \texttt{MiniBatchGD}, \texttt{MomentumGD} ($v = \beta v + (1-\beta)g$), \texttt{RMSProp}, and bias-corrected \texttt{Adam}.
+    \item \texttt{src/dnn.py} --- configurable \texttt{ScratchDNN} (\texttt{hidden\_dims} list supporting arbitrary depth without rewriting code), mini-batch shuffling, \texttt{predict\_proba}/\texttt{predict}, history logging, \texttt{.npz} checkpointing.
+\end{itemize}
+
+\subsection{Finite-Difference Gradient Check (\texttt{src/grad\_check.py}, \texttt{float64}, $\text{tol} = 10^{-6}$)}
+All \textbf{9/9} analytical vs.\ central-difference checks passed by 2--3 orders of magnitude:
+\begin{itemize}
+    \item \texttt{sigmoid}, \texttt{tanh}, \texttt{relu}, \texttt{leaky\_relu} + \texttt{softmax/CCE}: $1.16\times 10^{-8}$, $9.95\times 10^{-10}$, $5.05\times 10^{-10}$, $8.13\times 10^{-10}$
+    \item 3-hidden-layer \texttt{tanh}: $1.34\times 10^{-9}$
+    \item Binary \texttt{sigmoid + BCE}: $2.30\times 10^{-9}$
+    \item L2 regularization ($N_{\text{train}}=50 \ne B=5$): $7.19\times 10^{-10}$
+    \item L1 regularization ($N_{\text{train}}=50 \ne B=5$): $6.11\times 10^{-10}$
+    \item L1 + L2 + Inverted Dropout (fixed mask): $5.47\times 10^{-10}$
+\end{itemize}
+
+% ============================================================
+\section{Optimization Algorithm Comparison (Task 6)}
+
+Controlled experiment (\texttt{scripts/compare\_optimizers.py}): identical \texttt{200}$\rightarrow$\texttt{128}$\rightarrow$\texttt{64}$\rightarrow$\texttt{6} ReLU/He architecture, \textbf{identical deep-copied initial weights}, identical splits (\texttt{Word+Char SVD-200}), and 60 epochs.
+
+\begin{table}[H]
+\centering
+\caption{Controlled comparison of all six scratch NumPy optimization algorithms (60 epochs).}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Optimizer} & \textbf{LR} & \textbf{Batch} & \textbf{Updates} & \textbf{Time (s)} & \textbf{Final Tr L} & \textbf{Final Va L} & \textbf{Best Va L (@ep)} & \textbf{Best Va F1} & \textbf{Stab.\ ($\Delta$ std)} \\
+\midrule
+\textbf{Batch GD}              & 0.1   & 2,279 &      60 &  1.33 & 1.7240 & 1.7231 & 1.7231 (@60) & 0.3591 & \textbf{0.0002} \\
+\textbf{SGD ($B=1$)}           & 0.002 &     1 & 136,740 & 22.74 & 0.0906 & 0.4812 & 0.3875 (@29) & \textbf{0.8655} & 0.0555 \\
+\textbf{Mini-Batch GD}         & 0.05  &    32 &   4,320 &  1.57 & 0.1137 & 0.4489 & 0.3907 (@34) & 0.8637 & 0.0574 \\
+\textbf{Momentum ($\beta=0.9$)} & 0.05  &    32 &   4,320 &  1.66 & 0.1124 & \textbf{0.4466} & \textbf{0.3860} (@29) & 0.8566 & 0.0478 \\
+\textbf{RMSProp}               & 0.001 &    32 &   4,320 &  1.92 & 0.0000 & 1.5526 & 0.3885 (@6)  & 0.8641 & 0.0949 \\
+\textbf{Adam}                  & 0.001 &    32 &   4,320 &  2.56 & 0.0065 & 0.8943 & 0.4120 (@6)  & 0.8506 & 0.1075 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Key Insight:} Faster training convergence does \textbf{not} guarantee better unregularized generalization --- \textbf{RMSProp} and \textbf{Adam} reached peak validation performance by \textbf{epoch 6} then memorized training data (train loss $\rightarrow 0.0000 / 0.0065$, val loss $\rightarrow 1.55 / 0.89$), whereas \textbf{Momentum} achieved the lowest validation loss (0.3860) and smoother dynamics than Mini-Batch GD (0.0478 vs.\ 0.0574). \textbf{Batch GD} was ultra-smooth but severely under-converged after only 60 updates; \textbf{SGD ($B=1$)} achieved strong F1 (0.8655) at \textbf{14.5$\times$ slower} CPU runtime than Mini-Batch GD.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{06_optimizer_comparison_mandatory.png}
+    \caption{Mandatory optimizer comparison: Mini-Batch GD vs.\ Momentum vs.\ Adam.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{07_optimizer_comparison_all6.png}
+    \caption{Full training and validation comparison across all six scratch optimizers.}
+\end{figure}
+
+% ============================================================
+\section{Hyperparameter Tuning \& Controlled Sweeps (Task 7)}
+
+We ran a custom pure-NumPy \textbf{24-trial Random Search} spanning all \textbf{9 PDF p.\ 4 hyperparameter dimensions} plus 5 controlled 1-factor sweeps (\texttt{scripts/tune\_dnn.py}, validation set only):
+\begin{itemize}
+    \item \textbf{Best Random Search trial (\texttt{T08}):} \texttt{[32, 32, 32, 32]}, \texttt{tanh}, \texttt{he}, \texttt{momentum (lr=0.1, $\beta$=0.8)}, $B=32$ $\rightarrow$ \textbf{0.8712 Val Acc / 0.8626 Val Macro F1} (best val loss 0.4054 @ ep 6).
+    \item \textbf{Activation sweep (\texttt{Adam lr=0.001}, matched init):} \texttt{Sigmoid (Xavier)} achieved lowest val loss (0.3896, 0.8576 F1) with the mildest late overfitting vs.\ \texttt{Tanh} (0.4019), \texttt{ReLU} (0.4120), and \texttt{Leaky ReLU} (0.4121).
+    \item \textbf{Learning rate sweep (\texttt{Adam}):} \texttt{lr=0.1} oscillated (0.7883 F1); \texttt{lr=0.0001} converged smoothly to lowest val loss (0.3958).
+    \item \textbf{Batch size sweep (\texttt{Adam lr=0.001}):} $B=128$ ran \textbf{2.1$\times$ faster} (1.67s vs.\ 3.47s for $B=16$) at nearly identical Macro F1 (0.8522 vs.\ 0.8539).
+    \item \textbf{Weight initialization (\texttt{Mini-Batch GD lr=0.05}):} \texttt{Random $\mathcal{N}(0, 0.01)$} suffered severe vanishing signal (0.1238 F1), whereas \textbf{He (0.8637)} and \textbf{Xavier (0.8635)} converged cleanly.
+    \item \textbf{Momentum $\beta$ sweep:} $\beta=0.8$ achieved lowest val loss (0.3846, 0.8610 F1) vs.\ 0.9 (0.3860) and 0.99 (0.3918).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{08_activation_comparison.png}
+        \caption{Activation functions (mandatory).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{09_learning_rate_comparison.png}
+        \caption{Learning rate sweep.}
+    \end{subfigure}
+    \vspace{0.5em}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{10_batch_size_comparison.png}
+        \caption{Batch size sweep.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{11_init_comparison.png}
+        \caption{Weight initialization sweep.}
+    \end{subfigure}
+    \caption{Controlled single-factor hyperparameter sweeps for the scratch NumPy DNN.}
+\end{figure}
+
+% ============================================================
+\section{Regularization \& Generalization Analysis (Task 8)}
+
+Evaluated on the higher-dimensional \textbf{1,500-dim Word TF-IDF} space (\texttt{scripts/regularize\_dnn.py}, $N_{\text{train}} = 2,279$ scaling):
+
+\begin{table}[H]
+\centering
+\caption{Regularization and underfitting/overfitting comparison on 1,500-dim Word TF-IDF.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Technique} & \textbf{Epochs (Best)} & \textbf{Train Loss} & \textbf{Val Loss} & \textbf{Gen Gap} & \textbf{Val Macro F1} & \textbf{Sparsity} & \textbf{Time (s)} \\
+\midrule
+Underfit \texttt{[16] lr=1e-4} & 50 (50) & 0.7206 & 0.8433 & +0.1227 & 0.7561 & 0.7\% & 1.35 \\
+None (Unregularized)           & 50 (50) & 0.0033 & 0.9724 & +0.9691 & 0.8207 & 1.3\% & 28.86 \\
+L1 ($\lambda=0.05$)            & 50 (50) & 0.0052 & 0.7979 & +0.7927 & 0.8223 & \textbf{65.9\%} & 41.67 \\
+L2 ($\lambda=2.0$)             & 50 (50) & 0.0162 & 0.6047 & +0.5885 & 0.8184 & 6.1\% & 31.75 \\
+Inverted Dropout ($p=0.3$)     & 50 (50) & 0.0025 & 0.9589 & +0.9564 & 0.8296 & 1.1\% & 28.55 \\
+\textbf{Early Stopping ($p=8$)} & 11 (3)  & 0.1128 & \textbf{0.4241} & \textbf{+0.3114} & \textbf{0.8493} & 1.6\% & \textbf{6.11} \\
+Combined (L2+DO+ES)            & 13 (5)  & 0.0860 & 0.4308 & +0.3448 & 0.8430 & 2.9\% & 8.09 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{L1} ($\lambda=0.1$ reached \textbf{69.1\% sparsity}) acted as implicit feature selection; \textbf{L2} ($\lambda=2.0$) slashed val loss by \textbf{38\%}; \textbf{Early Stopping} cut val loss by \textbf{56\%}, raised Macro F1 by \textbf{+2.9 pts}, and ran \textbf{4.7$\times$ faster}.
+    \item Overall best validation DNN saved to \texttt{results/models/dnn\_best.npz}: \textbf{\texttt{SVD-200 [32, 32, 32, 32] Tanh + L2(0.5) + Dropout(0.2) + Early Stopping}} (\textbf{0.8576 Val Macro F1}, 0.4088 val loss, \textbf{0.69s}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{12_overfitting_analysis.png}
+    \caption{Mandatory overfitting analysis comparing training vs.\ validation loss curves.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{13_regularization_comparison.png}
+    \caption{Regularization comparison across L1, L2, Inverted Dropout, Early Stopping, and combined settings.}
+\end{figure}
+
+% ============================================================
+\section{Final Evaluation, Anti-Source-Bias Audit \& Error Analysis (Task 9)}
+
+\subsection{Independent Test Set Comparison ($N = 489$, untouched until final evaluation)}
+
+\begin{table}[H]
+\centering
+\caption{Final evaluation of all 13 models on the independent test set ($N = 489$).}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Acc} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1} & \textbf{Wtd F1} & \textbf{OvR AUC} & \textbf{Train (s)} & \textbf{Inf (ms)} \\
+\midrule
+\textbf{SVM} (\textit{calib.\ LinearSVC}) & \textbf{0.9100} & \textbf{0.9141} & \textbf{0.9018} & \textbf{0.9063} & \textbf{0.9096} & \textbf{0.9875} & 0.370 & 32.10 \\
+Logistic Regression                       & 0.8916 & 0.8954 & 0.8850 & 0.8889 & 0.8919 & 0.9863 & 0.735 & 29.35 \\
+\textbf{DNN -- Best configuration}        & \textbf{0.8834} & \textbf{0.8892} & \textbf{0.8767} & \textbf{0.8815} & \textbf{0.8839} & \textbf{0.9828} & 0.690 & 0.81 \\
+DNN -- SGD                                & 0.8834 & 0.8850 & 0.8768 & 0.8802 & 0.8837 & 0.9828 & 22.738 & 0.64 \\
+DNN -- Momentum                           & 0.8814 & 0.8776 & 0.8751 & 0.8761 & 0.8808 & 0.9836 & 1.660 & 0.73 \\
+Naive Bayes (\textit{MultinomialNB})      & 0.8773 & 0.8777 & 0.8736 & 0.8748 & 0.8768 & 0.9854 & 0.239 & 30.34 \\
+DNN -- Mini-Batch GD                      & 0.8773 & 0.8824 & 0.8667 & 0.8724 & 0.8774 & 0.9832 & 1.567 & 0.62 \\
+DNN -- Adam                               & 0.8671 & 0.8728 & 0.8641 & 0.8677 & 0.8673 & 0.9788 & 2.557 & 0.66 \\
+DNN -- RMSProp                            & 0.8609 & 0.8625 & 0.8584 & 0.8600 & 0.8609 & 0.9794 & 1.922 & 0.75 \\
+K-Nearest Neighbors                       & 0.8609 & 0.8660 & 0.8549 & 0.8589 & 0.8610 & 0.9798 & 0.232 & 63.64 \\
+Random Forest                             & 0.8221 & 0.8541 & 0.8100 & 0.8219 & 0.8248 & 0.9733 & 1.313 & 93.65 \\
+Decision Tree                             & 0.7689 & 0.7894 & 0.7617 & 0.7706 & 0.7723 & 0.8575 & \textbf{0.210} & 5.49 \\
+DNN -- Batch GD                           & 0.4151 & 0.3889 & 0.3836 & 0.3541 & 0.3809 & 0.7478 & 1.335 & 0.87 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textit{Inference timing note:} ML times include raw-text vectorization + prediction (5.49--93.65 ms for 489 rows); DNN times measure the pure NumPy forward pass on pre-computed \texttt{SVD-200} features (0.62--0.87 ms).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{14_ml_vs_dnn_performance.png}
+    \caption{Mandatory ML vs.\ DNN test-set performance comparison (Accuracy and Macro F1).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{15_confusion_matrices.png}
+    \caption{Test-set confusion matrices for best ML (SVM) and best scratch NumPy DNN.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{16_training_time_comparison.png}
+        \caption{Training time comparison.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{17_roc_curves_best_models.png}
+        \caption{Multi-class OvR ROC curves.}
+    \end{subfigure}
+    \caption{Computational efficiency and ROC-AUC analysis on the independent test set.}
+\end{figure}
+
+\subsection{Anti-Source-Bias Audit (Per-Source \& Per-Content-Type)}
+\begin{table}[H]
+\centering
+\caption{Test accuracy broken down by news portal and content type.}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Subset} & \textbf{$n_{\text{test}}$} & \textbf{SVM Accuracy} & \textbf{Best DNN Accuracy} \\
+\midrule
+\texttt{abp\_punjabi}                     & 294 & 0.9218 & 0.8980 \\
+\texttt{tv9\_punjabi}                     & 169 & 0.8994 & 0.8876 \\
+\texttt{punjabi\_tribune}                 &  11 & 0.8182 & 0.5455 \\
+\texttt{punjabi\_jagran}                  &   7 & 0.8571 & 0.7143 \\
+\texttt{jagbani}                          &   6 & 0.8333 & 0.8333 \\
+\texttt{ptc\_news} (\textit{Politics articles}) & 2 & \textbf{1.0000} & \textbf{1.0000} \\
+\midrule
+\texttt{article} (\textit{all 6 classes}) & 402 & 0.9129 & 0.8856 \\
+\texttt{video} (\textit{Politics only})   &  87 & 0.8966 & 0.8736 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two largest portals (\texttt{abp\_punjabi} and \texttt{tv9\_punjabi}) perform within \textbf{$\sim$1.0--2.2 points} of each other for both models, showing strong topic generalization rather than publisher-style memorization. On the smaller \texttt{punjabi\_tribune} subset ($n=11$), sparse \texttt{word\_char\_tfidf} SVM generalized better than compressed \texttt{SVD-200} DNN.
+
+\subsection{Qualitative Error Analysis}
+Across 489 test headlines: SVM made \textbf{44 errors} (91.0\% acc), Best DNN made \textbf{57 errors} (88.3\% acc) --- \textbf{31 both wrong}, \textbf{26 SVM-only right}, and \textbf{13 DNN-only right}. Top SVM confusion pairs: \texttt{Entertainment $\rightarrow$ Politics (7)}, \texttt{Agriculture $\rightarrow$ Politics (5)}, \texttt{Agriculture $\rightarrow$ Business (5)}.
+
+\begin{table}[H]
+\centering
+\caption{Selected real misclassified test headlines with English glosses and root causes.}
+\small
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{ID} & \textbf{True $\rightarrow$ SVM / DNN} & \textbf{Cleaned Headline (Gurmukhi) \& Gloss} & \textbf{Root Cause} \\
+\midrule
+\texttt{pn\_01224} & Agri $\rightarrow$ Pol / Pol & \gur{ਸੰਤ ਸੀਚੇਵਾਲ ਰਾਜ ਸਭਾ ਚੁੱਕਿਆ ਬਾਗਬਾਨੀ ਮੁੱਦਾ ਬਾਗਾਂ ਮੁਆਵਜ਼ੇ ਚੁੱਕੀ ਮੰਗ} \textit{(Seechewal raises orchard compensation in Rajya Sabha)} & True cross-domain overlap (parliament + farming) \\
+\texttt{pn\_01283} & Agri $\rightarrow$ Bus / Bus & mango price \gur{ਦੁਨੀਆ ਮਹਿੰਗਾ ਅੰਬ ਕੀਮਤ ਲੱਖ ਰੁਪਏ ਪ੍ਰਤੀ ਕਿਲੋ ਖਾਸੀਅਤ} \textit{(World's most expensive mango price per kg)} & Crop vs.\ market-price overlap \\
+\texttt{pn\_01689} & Ent $\rightarrow$ Bus / Bus & \gur{ਵਿਵਾਦ} giva \gur{ਵਾਪਸ ਕ੍ਰਿਤੀ ਸੈਨਨ ਰੱਖੜੀ ਐਡ ਟ੍ਰੋਲਿੰਗ ਕੰਪਨੀ ਸਟੇਟਮੈਂਟ} \textit{(Giva pulls Kriti Sanon ad after trolling)} & Celebrity vs.\ corporate PR overlap \\
+\texttt{pn\_00644} & Sports $\rightarrow$ Pol / Ent & \gur{ਜ਼ਖਮੀ ਫੌਂਸੇਕਾ ਬ੍ਰਿਸਬੇਨ ਇੰਟਰਨੈਸ਼ਨਲ ਹਟਿਆ} \textit{(Injured Fonseca withdraws from Brisbane International)} & Rare/OOV foreign tennis names \\
+\texttt{pn\_02152} & Bus $\rightarrow$ Agri / \textbf{Bus \checkmark} & \gur{ਯੂਰੀਆ ਉਤਪਾਦਨ ਆਤਮਨਿਰਭਰਤਾ ਭਾਰਤ ਕਦਮ ਨਵੇਂ ਪਲਾਂਟਾਂ ਮਨਜ਼ੂਰੀ} \textit{(Approval of new urea manufacturing plants)} & SVM latched onto \gur{ਯੂਰੀਆ}; DNN captured manufacturing \\
+\texttt{pn\_00243} & Pol $\rightarrow$ Edu / \textbf{Pol \checkmark} & \gur{ਪੰਜਾਬ ਯੁਨੀਵਰਸਿਟੀ ਹੋਏਗਾ ਕੇਂਦਰ ਸਰਕਾਰ ਕਬਜ਼ਾ} \textit{(Will Centre take control of Panjab University?)} & SVM latched onto \gur{ਯੁਨੀਵਰਸਿਟੀ}; DNN captured governance \\
+\texttt{pn\_00626} & Sports $\rightarrow$ \textbf{Sports \checkmark} / Bus & archery \gur{ਨਿਸ਼ਠਾ ਦੇਵਾਂਸ਼ ਸੋਨ ਤਗ਼ਮਿਆਂ ਹੈਟ੍ਰਿਕ} \textit{(Archery: gold-medal hat-trick)} & SVM char n-grams caught \texttt{archery}; SVD DNN confused \gur{ਸੋਨ} (gold medal) with \gur{ਸੋਨਾ} (gold price) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+\section{Limitations, Future Work \& Conclusions}
+
+\subsection{Limitations}
+\begin{enumerate}
+    \item \textbf{\texttt{Politics} portal/format skew:} 98.3\% from \texttt{abp\_punjabi} and 96.5\% video titles (though \texttt{ptc\_news} articles scored 2/2 and stripping tags removed explicit publisher leaks).
+    \item \textbf{No Gurmukhi lemmatizer/stemmer:} Inflected forms like \gur{ਕਿਸਾਨ} / \gur{ਕਿਸਾਨਾਂ} and \gur{ਸੋਨਾ} / \gur{ਸੋਨੇ} remain separate word tokens (partially mitigated by \texttt{char\_wb} 3--5 grams).
+    \item \textbf{Matplotlib shaping:} Windows \texttt{Nirmala UI} avoids tofu boxes but lacks HarfBuzz reordering for pre-base \gur{ਿ} matras.
+    \item \textbf{CPU budget for DNN input:} Best DNN used \texttt{SVD-200} rather than the full 21,936-dim sparse Word+Char matrix that gave SVM its +2.5 pt edge.
+\end{enumerate}
+
+\subsection{Future Work}
+\begin{itemize}
+    \item Expand \texttt{Politics}, \texttt{Entertainment}, and \texttt{Education} scraping to additional paginating Punjabi portals (e.g., BBC Punjabi RSS/articles) to balance \texttt{article} vs.\ \texttt{video}.
+    \item Add Punjabi morphological stemming / subword tokenization and compare against fine-tuned Indic transformers (\texttt{l3cube-pune/punjabi-bert}, MuRIL, IndicBERT) as an upper-bound reference.
+    \item Train the scratch NumPy DNN directly with sparse matrix-vector ops on Word+Char TF-IDF features with a cosine annealing LR schedule.
+\end{itemize}
+
+\subsection{Conclusion}
+On short, real-world Punjabi news headlines, \textbf{character-aware linear models (calibrated \texttt{LinearSVC} on \texttt{word\_char\_tfidf})} remain extraordinarily strong, fast, and data-efficient (\textbf{0.9063 Macro F1}). Equally importantly, our \textbf{from-scratch pure-NumPy DNN} --- verified mathematically via \texttt{float64} gradient checking and stabilized with \textbf{L2 weight decay, inverted dropout, and early stopping} --- reached \textbf{0.8815 Macro F1} (0.9828 OvR ROC-AUC) in \textbf{0.69s}, beating four of six classical ML models and demonstrating firsthand why optimizer selection, proper $N_{\text{train}}$ regularization scaling, and early stopping govern deep learning generalization.
+
+% ============================================================
+\section{References}
+\begin{enumerate}
+    \item UCS551 Assignment Specification: \textit{Lab Assignment-Mini Project-UCS551.pdf}.
+    \item Scraped public news portals (\texttt{robots.txt} respected): ABP Punjabi (\url{https://punjabi.abplive.com}), TV9 Punjabi (\url{https://www.tv9punjabi.com}), Punjabi Tribune (\url{https://www.punjabitribuneonline.com}), Punjabi Jagran (\url{https://www.punjabijagran.com}), Jagbani (\url{https://jagbani.punjabkesari.in}), PTC News (\url{https://www.ptcnews.tv}).
+    \item Software: Python \texttt{3.9.13}, NumPy \texttt{2.0.2}, SciPy \texttt{1.13.1}, Pandas \texttt{2.3.3}, Scikit-learn \texttt{1.6.1}, Matplotlib \texttt{3.9.4}, Seaborn \texttt{0.13.2}, lxml \texttt{6.1.2}.
+    \item Related Indic NLP background (external benchmark reference only, not used as training data): Mirashi et al.\ (2024), \textit{L3Cube-IndicNews}, \url{https://arxiv.org/abs/2401.02254}.
+\end{enumerate}
+
+\end{document}
